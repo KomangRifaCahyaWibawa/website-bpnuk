@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react'
-import DemoBar from './components/DemoBar'
 import Icon from './components/Icon'
 import Navbar from './components/Navbar'
 import About from './sections/About'
@@ -34,7 +33,6 @@ export default function App() {
         Skip to main content
       </a>
 
-      <DemoBar />
       <Navbar />
 
       <main id="main" tabIndex={-1} className="focus-visible:outline-none">

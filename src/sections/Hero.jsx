@@ -1,7 +1,6 @@
 import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import Button from '../components/Button'
-import DemoStamp from '../components/DemoStamp'
 import Icon from '../components/Icon'
 import Reveal from '../components/Reveal'
 import HeroArt from '../components/art/HeroArt'
@@ -100,11 +99,12 @@ export default function Hero() {
           </Reveal>
 
           <Reveal delay={0.21}>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Button href="#festival" icon="ticket">
-                Get Festival Rantau tickets
-              </Button>
-              <Button href="#join" variant="outlineLight" icon="arrowUpRight">
+            <div className="mt-8">
+              <Button
+                href="#get-involved"
+                icon="arrowRight"
+                className="w-full px-6 sm:w-auto sm:px-7"
+              >
                 Join Rantau UK — it&apos;s free
               </Button>
             </div>
@@ -143,19 +143,9 @@ export default function Hero() {
                   Kuala Lumpur → London · since 1998
                 </p>
                 <p className="mt-1 text-xs text-paper/60">
-                  A network in motion. Original illustration for this demo.
+                  A network in motion — an original Rantau UK illustration.
                 </p>
               </div>
-            </div>
-
-            <div className="absolute -right-3 -top-5 rotate-[7deg] sm:-right-5 sm:-top-7">
-              <DemoStamp className="h-24 w-24 drop-shadow-[0_10px_24px_rgba(0,0,0,0.35)] sm:h-32 sm:w-32" />
-            </div>
-
-            <div className="absolute -bottom-4 left-5 rotate-[-3deg] rounded-md bg-paper px-3 py-2 text-navy shadow-lg">
-              <p className="text-[0.58rem] font-extrabold uppercase tracking-[0.18em]">
-                Est. 1998 · London
-              </p>
             </div>
           </motion.div>
         </div>

@@ -129,7 +129,7 @@ export default function About() {
           </dl>
         </div>
         <p className="mt-3 text-right text-[0.66rem] uppercase tracking-[0.12em] text-muted">
-          All figures are fictional demo content
+          All figures are fictional
         </p>
 
         <div className="mt-14 grid items-center gap-10 lg:grid-cols-12">

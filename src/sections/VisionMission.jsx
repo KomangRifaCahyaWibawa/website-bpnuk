@@ -141,25 +141,30 @@ export default function VisionMission() {
             </div>
           </Reveal>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-7 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {commitments.map((item, index) => (
-              <Reveal key={item.title} delay={index * 0.05}>
-                <div className="group flex h-full flex-col rounded-[1.25rem] border border-ink/12 bg-paper p-5 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-ink/25 hover:shadow-[0_20px_40px_-30px_rgba(11,16,51,0.5)] sm:p-6">
-                  <div className="flex items-start justify-between">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-marigold text-navy transition-colors duration-300 group-hover:bg-navy group-hover:text-marigold">
-                      <Icon name={item.icon} size={20} strokeWidth={1.7} />
-                    </span>
-                    <span className="font-mono text-[0.58rem] font-bold tracking-[0.14em] text-muted">
-                      0{index + 1}
-                    </span>
-                  </div>
-                  <h3 className="mt-6 font-display text-[1.55rem] leading-none tracking-[-0.03em] text-ink">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2.5 text-[0.86rem] leading-relaxed text-muted">
-                    {item.description}
-                  </p>
+              <Reveal
+                key={item.title}
+                delay={index * 0.05}
+                className="group border-t border-ink/20 pt-4 transition-colors duration-300 hover:border-crimson"
+              >
+                <div className="flex items-center justify-between">
+                  <Icon
+                    name={item.icon}
+                    size={20}
+                    strokeWidth={1.7}
+                    className="text-crimson"
+                  />
+                  <span className="font-mono text-[0.58rem] font-bold tracking-[0.14em] text-muted">
+                    0{index + 1}
+                  </span>
                 </div>
+                <h3 className="mt-5 font-display text-[1.55rem] leading-none tracking-[-0.03em] text-ink">
+                  {item.title}
+                </h3>
+                <p className="mt-2.5 max-w-[17rem] text-[0.86rem] leading-relaxed text-muted">
+                  {item.description}
+                </p>
               </Reveal>
             ))}
           </div>

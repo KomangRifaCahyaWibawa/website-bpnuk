@@ -172,7 +172,7 @@ export default function Committee() {
                   term begins in 2027.
                 </p>
               </div>
-              <a href="#join" className="link-underline mt-6 text-sm text-marigold">
+              <a href="#get-involved" className="link-underline mt-6 text-sm text-marigold">
                 Get involved
                 <Icon name="arrowUpRight" size={14} strokeWidth={2.2} />
               </a>
@@ -183,7 +183,7 @@ export default function Committee() {
         <p className="mt-6 flex items-start gap-2 text-[0.68rem] leading-relaxed text-muted">
           <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-crimson" aria-hidden="true" />
           All committee members are fictional. Portraits are original illustrations created for
-          this demo — no real people are depicted.
+          this fictional committee — no real people are depicted.
         </p>
       </div>
 

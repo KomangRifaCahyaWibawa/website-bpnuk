@@ -51,7 +51,43 @@ export default function Navbar() {
     }
   }, [menuOpen])
 
+  useEffect(() => {
+    const handleHistoryNavigation = () => {
+      const hash = window.location.hash
+      if (!hash) return
+
+      const target = document.querySelector(hash)
+      if (!target) return
+
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      requestAnimationFrame(() => {
+        target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+      })
+    }
+
+    window.addEventListener('popstate', handleHistoryNavigation)
+    return () => window.removeEventListener('popstate', handleHistoryNavigation)
+  }, [])
+
   const handleDialogClose = () => setMenuOpen(false)
+
+  const handleAnchorNavigation = (event, href) => {
+    const target = document.querySelector(href)
+    if (!target) return
+
+    event.preventDefault()
+    setMenuOpen(false)
+
+    const dialog = menuRef.current
+    if (dialog?.open) dialog.close()
+    document.body.style.overflow = ''
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    requestAnimationFrame(() => {
+      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+      history.pushState(null, '', href)
+    })
+  }
 
   return (
     <>
@@ -64,52 +100,28 @@ export default function Navbar() {
             : 'border-b border-paper/10 bg-navy text-paper'
         }`}
       >
-        <div className="container-editorial flex h-[4.25rem] items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Logo tone={scrolled ? 'dark' : 'light'} compact />
-            <span
-              className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.58rem] font-extrabold uppercase tracking-[0.16em] sm:inline-flex ${
-                scrolled
-                  ? 'border-crimson/25 bg-crimson/5 text-crimson'
-                  : 'border-marigold/35 bg-marigold/10 text-marigold'
-              }`}
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-crimson" aria-hidden="true" />
-              Demo
-            </span>
-          </div>
+        <div className="container-editorial flex h-[4.25rem] items-center justify-between gap-6">
+          <Logo tone={scrolled ? 'dark' : 'light'} compact />
 
-          <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex">
+          <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex xl:gap-8">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className={`group relative text-[0.8rem] font-semibold transition-colors ${
-                  scrolled ? 'text-ink/68 hover:text-ink' : 'text-paper/72 hover:text-paper'
+                onClick={(event) => handleAnchorNavigation(event, link.href)}
+                className={`text-[0.8rem] font-semibold tracking-[-0.01em] transition-colors ${
+                  scrolled ? 'text-ink/70 hover:text-crimson' : 'text-paper/75 hover:text-marigold'
                 }`}
               >
                 {link.label}
-                <span
-                  className={`absolute -bottom-1.5 left-0 h-px w-full origin-right scale-x-0 transition-transform duration-300 group-hover:origin-left group-hover:scale-x-100 ${
-                    scrolled ? 'bg-crimson' : 'bg-marigold'
-                  }`}
-                  aria-hidden="true"
-                />
               </a>
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
-            <Button
-              href="#festival"
-              icon="ticket"
-              className="hidden min-h-10 px-4 py-2 text-[0.72rem] sm:inline-flex"
-            >
-              Get tickets
-            </Button>
+          <div className="flex items-center lg:hidden">
             <button
               type="button"
-              className={`icon-button border lg:hidden ${
+              className={`icon-button border ${
                 scrolled
                   ? 'border-ink/15 text-ink hover:bg-ink/5'
                   : 'border-paper/20 text-paper hover:bg-paper/10'
@@ -149,49 +161,46 @@ export default function Navbar() {
           </div>
 
           <div className="flex-1 overflow-y-auto px-5 pb-10 pt-7">
-            <p id="mobile-menu-title" className="eyebrow text-paper/60">
-              Explore Rantau UK
-            </p>
-            <nav aria-label="Mobile" className="mt-4">
+            <h2 id="mobile-menu-title" className="sr-only">
+              Navigation
+            </h2>
+            <nav aria-label="Mobile">
               <ul>
-                {navLinks.map((link, index) => (
+                {navLinks.map((link) => (
                   <li key={link.href}>
                     <a
                       href={link.href}
-                      onClick={() => setMenuOpen(false)}
-                      className="group flex items-baseline justify-between border-b border-paper/10 py-2.5"
+                      onClick={(event) => handleAnchorNavigation(event, link.href)}
+                      className="group flex items-center justify-between border-b border-paper/10 py-3"
                     >
-                      <span className="font-display text-[2.1rem] leading-tight tracking-[-0.03em] text-paper transition-colors group-hover:text-marigold">
+                      <span className="font-display text-[2rem] leading-tight tracking-[-0.03em] text-paper transition-colors group-hover:text-marigold">
                         {link.label}
                       </span>
-                      <span className="eyebrow text-marigold/75">0{index + 1}</span>
+                      <Icon
+                        name="arrowUpRight"
+                        size={15}
+                        strokeWidth={2}
+                        className="text-paper/35 transition-colors group-hover:text-marigold"
+                      />
                     </a>
                   </li>
                 ))}
               </ul>
             </nav>
 
-            <div className="mt-7 flex flex-col gap-3">
-              <Button href="#festival" icon="ticket" onClick={() => setMenuOpen(false)}>
-                Get Festival tickets
-              </Button>
+            <div className="mt-7">
               <Button
-                href="#join"
-                variant="outlineLight"
-                icon="arrowUpRight"
-                onClick={() => setMenuOpen(false)}
+                href="#get-involved"
+                icon="arrowRight"
+                onClick={(event) => handleAnchorNavigation(event, '#get-involved')}
+                className="w-full"
               >
-                Join the network — it&apos;s free
+                Join Rantau UK — it&apos;s free
               </Button>
             </div>
 
-            <p className="mt-8 flex items-center gap-2 text-[0.74rem] font-bold tracking-[0.01em] text-marigold">
-              <span className="h-1.5 w-1.5 rounded-full bg-crimson" aria-hidden="true" />
-              {site.demoNotice}
-            </p>
-            <p className="mt-2 text-xs leading-relaxed text-paper/60">
-              A fictional organisation created for the {site.hackathon} hackathon. No real
-              accounts, events or contact details.
+            <p className="mt-8 max-w-xs text-[0.74rem] leading-relaxed text-paper/60">
+              Rantau UK is a fictional organisation created for the {site.hackathon} hackathon.
             </p>
           </div>
         </div>

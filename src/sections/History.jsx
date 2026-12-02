@@ -128,7 +128,7 @@ export default function History() {
                 The 2027 story is being written by the next generation of anak rantau.
               </p>
             </div>
-            <a href="#join" className="btn btn-primary shrink-0">
+            <a href="#get-involved" className="btn btn-primary shrink-0">
               Be part of it
             </a>
           </div>

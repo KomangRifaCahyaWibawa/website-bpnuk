@@ -40,7 +40,7 @@ export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
   }
 
   return (
-    <section id="join" className="section-pad relative overflow-hidden bg-paper">
+    <section id="get-involved" className="section-pad relative overflow-hidden bg-paper">
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-52 bg-gradient-to-b from-paper-bright to-transparent"
         aria-hidden="true"
@@ -130,12 +130,11 @@ export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
           <Reveal delay={0.08} className="lg:col-span-6 xl:col-span-7">
             <div
               id="join-form"
-              className="scroll-mt-28 rounded-[1.5rem] border border-ink/12 bg-paper-bright p-5 shadow-[0_30px_70px_-55px_rgba(11,16,51,0.55)] sm:p-7 lg:sticky lg:top-28"
+              className="rounded-[1.5rem] border border-ink/12 bg-paper-bright p-5 shadow-[0_30px_70px_-55px_rgba(11,16,51,0.55)] sm:p-7 lg:sticky lg:top-28"
             >
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ink/12 pb-4">
                 <div>
-                  <p className="eyebrow text-crimson">Demo form</p>
-                  <h3 className="mt-2 font-display text-[1.65rem] leading-tight tracking-[-0.035em] text-ink">
+                  <h3 className="font-display text-[1.65rem] leading-tight tracking-[-0.035em] text-ink">
                     {active.label}
                   </h3>
                   <p className="mt-1.5 max-w-md text-[0.78rem] leading-relaxed text-muted">
@@ -153,7 +152,7 @@ export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
                     <Icon name="check" size={22} strokeWidth={2.4} />
                   </span>
                   <p className="mt-4 font-display text-[1.65rem] leading-tight tracking-[-0.03em] text-ink">
-                    Thanks! This is a demo form for the WEB &apos;26 hackathon.
+                    Thanks — this is a front-end preview.
                   </p>
                   <p className="mt-2 text-[0.88rem] leading-relaxed text-muted">
                     Nothing was sent or stored. No email, no database, no backend — just a
@@ -161,7 +160,7 @@ export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
                   </p>
                   <div className="mt-5 flex flex-wrap gap-2.5">
                     <Button variant="dark" icon="arrowRight" onClick={resetForm}>
-                      Send another demo
+                      Start again
                     </Button>
                     <Button href="#contact" variant="outlineDark" icon="mail">
                       Contact details
@@ -235,8 +234,8 @@ export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
                         className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-crimson"
                         aria-hidden="true"
                       />
-                      This is a demo form. Please use fictional details only — nothing is sent,
-                      stored or shared, and there is no backend behind this website.
+                      Please use fictional details only — nothing is sent, stored or shared. This
+                      site has no backend.
                     </p>
                   </div>
 
@@ -245,7 +244,7 @@ export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
                       No real personal data is collected. No API requests are made.
                     </p>
                     <Button type="submit" icon="send" className="shrink-0">
-                      Send demo message
+                      Preview message
                     </Button>
                   </div>
                 </form>
@@ -313,8 +312,8 @@ export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
         </div>
 
         <p className="mt-6 text-[0.65rem] leading-relaxed text-muted">
-          {site.demoNotice} — every person, quote, statistic and event on this page is invented for
-          the {site.hackathon} hackathon.
+          Every person, quote, statistic and event on this page is fictional, created for the{' '}
+          {site.hackathon} hackathon.
         </p>
       </div>
     </section>

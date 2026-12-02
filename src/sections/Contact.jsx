@@ -57,11 +57,8 @@ export default function Contact() {
           <div className="lg:col-span-7">
             <Reveal>
               <div className="rounded-[1.5rem] border border-ink/12 bg-paper-bright p-5 sm:p-7">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/12 pb-4">
+                <div className="border-b border-ink/12 pb-4">
                   <p className="eyebrow text-crimson">Contact sheet</p>
-                  <span className="rounded-full border border-crimson/30 bg-crimson/5 px-2.5 py-1 text-[0.55rem] font-extrabold uppercase tracking-[0.13em] text-crimson">
-                    Demo data only
-                  </span>
                 </div>
 
                 <ul className="divide-y divide-ink/10">
@@ -102,8 +99,8 @@ export default function Contact() {
                   </span>
                   <p className="text-[0.82rem] leading-relaxed text-muted">
                     <span className="font-bold text-ink">In a hurry?</span> The wellbeing helpline
-                    is a fictional service for this demo. If you need real support in the UK,
-                    please contact a real organisation or emergency service.
+                    is a fictional service. If you need real support in the UK, please contact a
+                    real organisation or emergency service.
                   </p>
                 </div>
               </div>
@@ -131,7 +128,7 @@ export default function Contact() {
                       href="#"
                       onClick={(event) => event.preventDefault()}
                       className="group flex items-center justify-between gap-4 py-3.5"
-                      aria-label={`${social.label} demo link (no real account)`}
+                      aria-label={`${social.label} — sample profile`}
                     >
                       <span className="flex items-baseline gap-3">
                         <span className="text-[0.82rem] font-semibold text-paper/80 transition-colors group-hover:text-marigold">
@@ -147,19 +144,9 @@ export default function Contact() {
                 ))}
               </ul>
 
-              <p className="mt-5 border-t border-paper/12 pt-4 text-[0.7rem] leading-relaxed text-paper/55">
-                All social links are demo placeholders and use <code className="text-marigold">#</code>.
-                They do not lead to real accounts.
-              </p>
-            </div>
-
-            <div className="mt-4 flex items-center gap-3 rounded-[1.15rem] border border-dashed border-ink/25 bg-paper/60 px-4 py-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-crimson/10 text-crimson">
-                <Icon name="kite" size={16} strokeWidth={1.8} />
-              </span>
-              <p className="text-[0.66rem] leading-relaxed text-muted">
-                Rantau UK is a fictional organisation. Nothing on this page is a real contact
-                route.
+              <p className="mt-5 border-t border-paper/12 pt-4 text-[0.7rem] leading-relaxed text-paper/60">
+                Sample profiles — the links use <code className="text-marigold">#</code> and do not
+                lead to real accounts.
               </p>
             </div>
           </Reveal>

@@ -25,7 +25,6 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 6.5rem;
     scrollbar-gutter: stable;
   }
 
@@ -56,8 +55,11 @@
     box-shadow: 0 0 0 2px var(--color-navy);
   }
 
-  section[id] {
-    scroll-margin-top: 6.5rem;
+  section[id],
+  #programme,
+  #tickets,
+  #join-form {
+    scroll-margin-top: 5.75rem;
   }
 
   img,

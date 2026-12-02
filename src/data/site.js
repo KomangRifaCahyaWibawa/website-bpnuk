@@ -20,7 +20,7 @@ export const navLinks = [
   { label: 'Vision', href: '#vision' },
   { label: 'Committee', href: '#committee' },
   { label: 'Festival', href: '#festival' },
-  { label: 'Get Involved', href: '#join' },
+  { label: 'Get involved', href: '#get-involved' },
 ]
 
 export const aboutStats = [
@@ -84,14 +84,14 @@ export const contact = {
   phone: '+44 20 0000 0000',
   phoneNote: 'sample number',
   address: '[Sample] 12 Example Street, London WC1A 0AA',
-  note: 'All contact details, people, venues and events on this website are fictional demo content.',
+  note: 'All contact details, people and venues on this website are fictional.',
 }
 
 export const socials = [
-  { label: 'Instagram', handle: '@rantau_uk_demo' },
-  { label: 'TikTok', handle: '@rantau_uk_demo' },
-  { label: 'Facebook', handle: 'Rantau UK (demo)' },
-  { label: 'LinkedIn', handle: 'rantau-uk-demo' },
+  { label: 'Instagram', handle: '@rantau.uk' },
+  { label: 'TikTok', handle: '@rantau.uk' },
+  { label: 'Facebook', handle: 'Rantau UK' },
+  { label: 'LinkedIn', handle: 'rantau-uk' },
 ]
 
 export const testimonials = [

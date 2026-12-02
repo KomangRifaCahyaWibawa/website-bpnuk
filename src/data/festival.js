@@ -158,31 +158,31 @@ export const involvementOptions = [
 export const formIntents = {
   join: {
     label: 'Become a member',
-    description: 'Tell us a little about you. This is a demo form — nothing is sent or stored.',
+    description: 'Tell us a little about you. This is a preview — nothing is sent or stored.',
     messageLabel: 'Where in the UK are you based?',
     messagePlaceholder: 'e.g. Manchester, or a campus society name',
   },
   volunteer: {
     label: 'Volunteer with Rantau',
-    description: 'Tell us how you would like to help. This is a demo form — nothing is sent or stored.',
+    description: 'Tell us how you would like to help. This is a preview — nothing is sent or stored.',
     messageLabel: 'How would you like to help?',
     messagePlaceholder: 'e.g. festival crew, buddy scheme, helpline rota',
   },
   stalls: {
     label: 'Apply for a festival stall',
-    description: 'Tell us about your stall idea. This is a demo form — nothing is sent or stored.',
+    description: 'Tell us about your stall idea. This is a preview — nothing is sent or stored.',
     messageLabel: 'What would you like to sell or share?',
     messagePlaceholder: 'e.g. laksa Sarawak, batik crafts, a community info table',
   },
   affiliate: {
     label: 'Affiliate your association',
-    description: 'Tell us about your campus or regional group. This is a demo form — nothing is sent or stored.',
+    description: 'Tell us about your campus or regional group. This is a preview — nothing is sent or stored.',
     messageLabel: 'What is your association?',
     messagePlaceholder: 'e.g. University of Leeds Malaysian Society',
   },
   partner: {
     label: 'Partner with Rantau UK',
-    description: 'Tell us what you have in mind. This is a demo form — nothing is sent or stored.',
+    description: 'Tell us what you have in mind. This is a preview — nothing is sent or stored.',
     messageLabel: 'What kind of partnership?',
     messagePlaceholder: 'e.g. festival sponsorship, community programme',
   },
