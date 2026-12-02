@@ -60,8 +60,18 @@ export default function Navbar() {
       if (!target) return
 
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const supportsScrollMargin = CSS.supports('scroll-margin-top', '1rem')
+
       requestAnimationFrame(() => {
-        target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+        if (supportsScrollMargin) {
+          // Native anchor navigation - respects scroll-margin-top
+          // Already handled by browser for hash changes
+        } else {
+          // Manual offset calculation for older browsers
+          const navbarHeight = 68 // 4.25rem in pixels
+          const targetPosition = target.getBoundingClientRect().top + window.scrollY - navbarHeight
+          window.scrollTo({ top: targetPosition, behavior: reduce ? 'auto' : 'smooth' })
+        }
       })
     }
 
@@ -83,9 +93,22 @@ export default function Navbar() {
     document.body.style.overflow = ''
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    // Use native anchor navigation which respects scroll-margin-top CSS
+    // Fallback to scrollIntoView with offset calculation for older browsers
+    const supportsScrollMargin = CSS.supports('scroll-margin-top', '1rem')
+
     requestAnimationFrame(() => {
-      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
-      history.pushState(null, '', href)
+      if (supportsScrollMargin) {
+        // Native anchor navigation - respects scroll-margin-top
+        location.hash = href
+      } else {
+        // Manual offset calculation for older browsers
+        const navbarHeight = 68 // 4.25rem in pixels
+        const targetPosition = target.getBoundingClientRect().top + window.scrollY - navbarHeight
+        window.scrollTo({ top: targetPosition, behavior: reduce ? 'auto' : 'smooth' })
+        history.pushState(null, '', href)
+      }
     })
   }
 

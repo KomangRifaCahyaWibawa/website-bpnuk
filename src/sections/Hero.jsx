@@ -99,13 +99,22 @@ export default function Hero() {
           </Reveal>
 
           <Reveal delay={0.21}>
-            <div className="mt-8">
+            <div className="mt-8 flex flex-col sm:flex-row gap-3">
               <Button
                 href="#get-involved"
                 icon="arrowRight"
+                variant="primary"
                 className="w-full px-6 sm:w-auto sm:px-7"
               >
                 Join Rantau UK — it&apos;s free
+              </Button>
+              <Button
+                href="#festival"
+                variant="outlineLight"
+                icon="ticket"
+                className="w-full sm:w-auto px-6"
+              >
+                Get Festival tickets
               </Button>
             </div>
           </Reveal>

@@ -59,7 +59,7 @@
   #programme,
   #tickets,
   #join-form {
-    scroll-margin-top: 5.75rem;
+    scroll-margin-top: 5.75rem; /* 4.25rem navbar + 1.5rem breathing room */
   }
 
   img,
