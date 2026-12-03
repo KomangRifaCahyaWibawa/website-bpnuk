@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import HistoryFlightPath from '../components/HistoryFlightPath'
 import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
 import HistoryArt from '../components/art/HistoryArt'
@@ -28,8 +30,12 @@ function MilestoneContent({ item, index }) {
 }
 
 export default function History() {
+  const sectionRef = useRef(null)
+  const artRefs = useRef([])
+
   return (
     <section
+      ref={sectionRef}
       id="history"
       className="grain grain-light section-pad relative overflow-hidden bg-navy text-paper"
     >
@@ -50,6 +56,8 @@ export default function History() {
           />
         </svg>
       </div>
+
+      <HistoryFlightPath sectionRef={sectionRef} anchorRefs={artRefs} />
 
       <div className="container-editorial relative z-10">
         <SectionHeading
@@ -96,6 +104,10 @@ export default function History() {
                     }`}
                   >
                     <div
+                      ref={(node) => {
+                        artRefs.current[index] = node
+                      }}
+                      data-history-card={index + 1}
                       className={`group relative overflow-hidden rounded-[1.35rem] border border-paper/15 bg-paper/5 shadow-[0_24px_70px_-34px_rgba(0,0,0,0.8)] ${
                         artLeft ? 'lg:-rotate-[1.1deg]' : 'lg:rotate-[1.1deg]'
                       }`}
