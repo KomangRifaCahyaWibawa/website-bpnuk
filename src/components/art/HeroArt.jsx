@@ -35,20 +35,22 @@ export default function HeroArt({ className = '' }) {
       <rect width="720" height="900" fill="url(#hero-dots)" />
       <rect width="720" height="900" fill="url(#hero-batik)" opacity="0.55" />
 
-      <circle cx="585" cy="215" r="178" fill="url(#hero-sun)" />
-      <circle
-        cx="585"
-        cy="215"
-        r="204"
-        fill="none"
-        stroke="#B4182D"
-        strokeWidth="1.5"
-        strokeDasharray="5 13"
-        opacity="0.65"
-      />
-      <circle cx="585" cy="215" r="128" fill="none" stroke="#F6F1E6" strokeWidth="1" opacity="0.22" />
+      <g className="moon-drift" aria-hidden="true">
+        <circle cx="585" cy="215" r="178" fill="url(#hero-sun)" />
+        <circle
+          cx="585"
+          cy="215"
+          r="204"
+          fill="none"
+          stroke="#B4182D"
+          strokeWidth="1.5"
+          strokeDasharray="5 13"
+          opacity="0.65"
+        />
+        <circle cx="585" cy="215" r="128" fill="none" stroke="#F6F1E6" strokeWidth="1" opacity="0.22" />
+      </g>
 
-      <g aria-hidden="true" opacity="0.52">
+      <g className="wind-sway" aria-hidden="true" opacity="0.52">
         <path
           d="M-20 82C90 136 184 140 292 101c96-35 169-30 254 12 71 36 132 38 206 6"
           fill="none"
@@ -148,8 +150,10 @@ export default function HeroArt({ className = '' }) {
       </g>
 
       <g transform="translate(608 116) rotate(-8)" aria-hidden="true" opacity="0.9">
-        <path d="M-4 10 58-10 31 12l7 30-16-22-14 18 3-24Z" fill="#F6F1E6" opacity="0.85" />
-        <path d="M58-10 31 12" stroke="#F5C400" strokeWidth="2" />
+        <g className="moon-drift">
+          <path d="M-4 10 58-10 31 12l7 30-16-22-14 18 3-24Z" fill="#F6F1E6" opacity="0.85" />
+          <path d="M58-10 31 12" stroke="#F5C400" strokeWidth="2" />
+        </g>
       </g>
 
       <g aria-hidden="true">

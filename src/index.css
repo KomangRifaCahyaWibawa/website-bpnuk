@@ -312,7 +312,8 @@
   .kite-float {
     transform-box: fill-box;
     transform-origin: center;
-    animation: kite-float 10s ease-in-out infinite;
+    animation: kite-float 5s ease-in-out infinite;
+    will-change: transform;
   }
 
   @keyframes kite-float {
@@ -322,6 +323,39 @@
     }
     50% {
       transform: translateY(-10px) rotate(1.2deg);
+    }
+  }
+
+  .moon-drift {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: moon-drift 11s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  @keyframes moon-drift {
+    0%,
+    100% {
+      transform: translateY(0) scale(1);
+    }
+    50% {
+      transform: translateY(-5px) scale(1.025);
+    }
+  }
+
+  .wind-sway {
+    transform-box: fill-box;
+    transform-origin: top center;
+    animation: wind-sway 7.5s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  @keyframes wind-sway {
+    0% {
+      transform: translateY(0) rotate(-1.2deg);
+    }
+    100% {
+      transform: translateY(2px) rotate(1.2deg);
     }
   }
 
@@ -449,5 +483,13 @@
   .marquee-track {
     animation: none !important;
     transform: none !important;
+  }
+
+  .kite-float,
+  .moon-drift,
+  .wind-sway {
+    animation: none !important;
+    transform: none !important;
+    will-change: auto;
   }
 }
