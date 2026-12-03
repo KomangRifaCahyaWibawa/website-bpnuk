@@ -3,11 +3,18 @@ import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
 import { commitments, values } from '../data/site'
 
-function WauWatermark() {
+const commitmentIconMotion = {
+  network: 'group-hover/card:scale-110',
+  heart: 'group-hover/card:scale-[1.15]',
+  kite: 'group-hover/card:rotate-12',
+  seedling: 'group-hover/card:-translate-y-0.5 group-hover/card:scale-110',
+}
+
+function WauMotif({ className = '' }) {
   return (
     <svg
       viewBox="0 0 200 240"
-      className="pointer-events-none absolute -right-8 -top-10 h-64 w-52 text-navy opacity-[0.09]"
+      className={className}
       aria-hidden="true"
       fill="none"
       stroke="currentColor"
@@ -24,12 +31,7 @@ function WauWatermark() {
 
 export default function VisionMission() {
   return (
-    <section id="vision" className="section-pad relative overflow-hidden bg-paper-bright">
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-paper to-transparent"
-        aria-hidden="true"
-      />
-
+    <section id="vision" className="dot-grid section-pad relative overflow-hidden bg-paper">
       <div className="container-editorial relative z-10">
         <SectionHeading
           index="03"
@@ -42,7 +44,7 @@ export default function VisionMission() {
         <div className="mt-12 grid gap-5 lg:mt-14 lg:grid-cols-12 lg:items-stretch lg:gap-6">
           <Reveal className="lg:col-span-7">
             <div className="group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-marigold p-7 text-navy sm:p-10 lg:p-12">
-              <WauWatermark />
+              <WauMotif className="pointer-events-none absolute -right-8 -top-10 h-64 w-52 text-navy opacity-[0.09]" />
               <div className="relative flex items-center justify-between gap-4">
                 <p className="eyebrow">Vision</p>
                 <span className="h-px flex-1 bg-navy/20" aria-hidden="true" />
@@ -108,28 +110,51 @@ export default function VisionMission() {
             </div>
           </Reveal>
 
-          <dl className="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-3">
+          <div className="group/values mt-6 grid gap-5 sm:grid-cols-3 lg:gap-6">
             {values.map((value, index) => (
-              <Reveal
-                key={value.word}
-                delay={index * 0.06}
-                className="group border-t-2 border-ink/80 pt-4 transition-colors duration-300 hover:border-crimson"
-              >
-                <dt className="flex items-start justify-between gap-3 font-display text-[clamp(1.8rem,3vw,2.5rem)] italic leading-none tracking-[-0.03em] text-ink">
-                  <span>{value.word}</span>
+              <Reveal key={value.word} delay={index * 0.07} className="h-full">
+                <article className="group/card relative flex h-full flex-col overflow-hidden rounded-2xl border border-ink/15 bg-white/80 p-7 shadow-[0_1px_0_rgba(16,20,46,0.04)] transition-all duration-300 ease-out group-hover/values:opacity-60 hover:-translate-y-1.5 hover:opacity-100! hover:shadow-[6px_6px_0px_#0E1528] sm:p-8">
                   <span
-                    className="mt-1 font-mono text-[0.6rem] font-bold not-italic tracking-[0.12em] text-muted"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-ink/10"
                     aria-hidden="true"
-                  >
-                    0{index + 1}
-                  </span>
-                </dt>
-                <dd className="mt-3 max-w-[17rem] text-[0.92rem] leading-relaxed text-muted">
-                  {value.meaning}
-                </dd>
+                  />
+                  <span
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-crimson to-marigold transition-transform duration-500 ease-out group-hover/card:scale-x-100"
+                    aria-hidden="true"
+                  />
+
+                  <WauMotif className="pointer-events-none absolute -bottom-14 -right-10 h-52 w-40 origin-center text-navy opacity-[0.04] transition-transform duration-500 ease-out group-hover/card:rotate-6 group-hover/card:scale-105" />
+
+                  <div className="relative flex items-center justify-between gap-4">
+                    <span className="eyebrow text-crimson/80">Value</span>
+                    <span
+                      className="font-mono text-[0.62rem] font-bold tracking-[0.14em] text-muted transition-all duration-300 ease-out group-hover/card:-translate-y-0.5 group-hover/card:text-crimson"
+                      aria-hidden="true"
+                    >
+                      0{index + 1}
+                    </span>
+                  </div>
+
+                  <h3 className="relative mt-8 text-balance font-display text-[clamp(1.65rem,2.6vw,2.25rem)] italic leading-[0.95] tracking-[-0.035em] text-ink">
+                    {value.word}
+                  </h3>
+                  <p className="relative mt-3 max-w-[18rem] text-[0.92rem] leading-relaxed text-muted">
+                    {value.meaning}
+                  </p>
+
+                  <div className="relative mt-auto flex items-center gap-3 pt-8" aria-hidden="true">
+                    <span className="h-px flex-1 bg-ink/10" />
+                    <Icon
+                      name="kite"
+                      size={15}
+                      strokeWidth={1.6}
+                      className="text-crimson/50 transition-transform duration-300 ease-out group-hover/card:rotate-6 group-hover/card:scale-110"
+                    />
+                  </div>
+                </article>
               </Reveal>
             ))}
-          </dl>
+          </div>
         </div>
 
         <div className="mt-16">
@@ -141,30 +166,34 @@ export default function VisionMission() {
             </div>
           </Reveal>
 
-          <div className="mt-7 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {commitments.map((item, index) => (
-              <Reveal
-                key={item.title}
-                delay={index * 0.05}
-                className="group border-t border-ink/20 pt-4 transition-colors duration-300 hover:border-crimson"
-              >
-                <div className="flex items-center justify-between">
-                  <Icon
-                    name={item.icon}
-                    size={20}
-                    strokeWidth={1.7}
-                    className="text-crimson"
-                  />
-                  <span className="font-mono text-[0.58rem] font-bold tracking-[0.14em] text-muted">
-                    0{index + 1}
-                  </span>
-                </div>
-                <h3 className="mt-5 font-display text-[1.55rem] leading-none tracking-[-0.03em] text-ink">
-                  {item.title}
-                </h3>
-                <p className="mt-2.5 max-w-[17rem] text-[0.86rem] leading-relaxed text-muted">
-                  {item.description}
-                </p>
+              <Reveal key={item.title} delay={index * 0.07} className="h-full">
+                <article className="group/card flex h-full flex-col rounded-xl border border-ink/15 bg-white/70 p-6 transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#0E1528] hover:bg-[#0E1528]">
+                  <div className="flex items-start justify-between gap-4">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-crimson/10 text-crimson transition-colors duration-300 ease-out group-hover/card:bg-amber-400/15 group-hover/card:text-amber-400">
+                      <Icon
+                        name={item.icon}
+                        size={20}
+                        strokeWidth={1.7}
+                        className={`transition-transform duration-300 ease-out ${commitmentIconMotion[item.icon] ?? ''}`}
+                      />
+                    </span>
+                    <span
+                      className="font-mono text-[0.58rem] font-bold tracking-[0.14em] text-muted transition-colors duration-300 ease-out group-hover/card:text-amber-400"
+                      aria-hidden="true"
+                    >
+                      0{index + 1}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-5 font-display text-[1.55rem] leading-none tracking-[-0.03em] text-ink transition-colors duration-300 ease-out group-hover/card:text-paper">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2.5 text-[0.86rem] leading-relaxed text-muted transition-colors duration-300 ease-out group-hover/card:text-paper/75">
+                    {item.description}
+                  </p>
+                </article>
               </Reveal>
             ))}
           </div>

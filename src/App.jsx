@@ -10,7 +10,7 @@ import Footer from './components/Footer'
 import GetInvolved from './sections/GetInvolved'
 import Hero from './sections/Hero'
 import History from './sections/History'
-import Vision from './sections/Vision'
+import VisionMission from './sections/VisionMission'
 
 export default function App() {
   const [joinIntent, setJoinIntent] = useState('join')
@@ -39,7 +39,7 @@ export default function App() {
         <Hero />
         <About />
         <History />
-        <Vision />
+        <VisionMission />
         <Committee />
         <Festival onIntent={setJoinIntent} />
         <GetInvolved intent={joinIntent} onIntent={setJoinIntent} />

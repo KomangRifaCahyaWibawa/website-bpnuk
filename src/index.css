@@ -276,6 +276,15 @@
     background-size: 8px 8px;
   }
 
+  .dot-grid {
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--color-ink) 14%, transparent) 0.8px,
+      transparent 0.8px
+    );
+    background-position: center top;
+    background-size: 22px 22px;
+  }
+
   .batik-lines {
     background-image: repeating-linear-gradient(
       118deg,
