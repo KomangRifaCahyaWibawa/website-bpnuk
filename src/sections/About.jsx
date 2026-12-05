@@ -4,14 +4,6 @@ import SectionHeading from '../components/SectionHeading'
 import ChapterNetwork from '../components/art/ChapterNetwork'
 import { aboutStats, chapters, site } from '../data/site'
 
-function statText(stat) {
-  if (stat.display) return stat.display
-  const formatted = stat.separator
-    ? new Intl.NumberFormat('en-GB').format(stat.value)
-    : stat.value
-  return `${formatted}${stat.suffix ?? ''}`
-}
-
 export default function About() {
   return (
     <section id="about" className="section-pad bg-paper">
@@ -66,11 +58,11 @@ export default function About() {
                 <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">
                   <div>
                     <dt className="eyebrow text-paper/60">Founded</dt>
-                    <dd className="mt-1 font-semibold">1998</dd>
+                    <dd className="mt-1 font-semibold">{site.founded}</dd>
                   </div>
                   <div>
                     <dt className="eyebrow text-paper/60">Based in</dt>
-                    <dd className="mt-1 leading-snug">London, with chapters across the UK</dd>
+                    <dd className="mt-1 leading-snug">{site.based}</dd>
                   </div>
                 </dl>
                 <p className="mt-auto border-t border-paper/10 pt-5 font-display text-xl italic text-marigold">
@@ -111,7 +103,7 @@ export default function About() {
                   index % 2 === 1 ? 'border-l' : ''
                 } ${index > 1 ? 'sm:border-l' : ''} ${
                   index === 2 ? 'sm:border-l-0 lg:border-l' : ''
-                } ${index !== 0 ? 'sm:border-t-0' : ''}`}
+                }`}
               >
                 <dt className="order-2 mt-3 max-w-[9rem] text-[0.68rem] font-bold uppercase leading-snug tracking-[0.12em] text-muted">
                   {stat.label}

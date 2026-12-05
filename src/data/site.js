@@ -1,5 +1,4 @@
 export const site = {
-  name: 'Rantau UK',
   fullName: 'Malaysian Diaspora Network UK',
   tagline: 'Far from home, close at heart.',
   founded: 1998,
@@ -24,7 +23,7 @@ export const navLinks = [
 ]
 
 export const aboutStats = [
-  { value: 1998, label: 'founded in London', animate: false, display: '1998' },
+  { value: 1998, label: 'founded in London', animate: false },
   { value: 42, label: 'affiliated associations' },
   { value: 7, label: 'regional chapters' },
   { value: 5800, label: 'registered members', suffix: '+', separator: true },

@@ -108,7 +108,7 @@ export default function Committee() {
               <Portrait person={featured} className="absolute inset-0 h-full w-full" />
               <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-marigold px-3 py-1.5 text-[0.58rem] font-extrabold uppercase tracking-[0.14em] text-navy">
                 <span className="h-1.5 w-1.5 rounded-full bg-crimson" aria-hidden="true" />
-                Featured · President
+                Featured · {featured.role}
               </div>
               <div className="absolute inset-x-4 bottom-4 rounded-xl bg-navy/85 px-4 py-3 text-paper backdrop-blur-sm">
                 <p className="text-[0.56rem] font-extrabold uppercase tracking-[0.16em] text-marigold">

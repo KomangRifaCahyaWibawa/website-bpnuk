@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import Button from '../components/Button'
 import Counter from '../components/Counter'
 import Icon from '../components/Icon'
@@ -144,7 +144,7 @@ function TicketWindow() {
               <div>
                 <p className="eyebrow text-marigold">Sample ticket</p>
                 <p className="mt-2 font-display text-[1.75rem] leading-none tracking-[-0.04em]">
-                  Festival Rantau 2027
+                  {festival.name}
                 </p>
               </div>
               <span className="rounded-full border border-crimson/60 bg-crimson/15 px-2.5 py-1 text-[0.54rem] font-extrabold uppercase tracking-[0.14em] text-marigold">
@@ -153,7 +153,7 @@ function TicketWindow() {
             </div>
 
             <p className="mt-4 text-[0.8rem] leading-relaxed text-paper/65">
-              Sat 12 – Sun 13 June · 11:00–21:00 · Riverside Fields, London (fictional venue)
+              Sat 12 – Sun 13 June · {festival.hours} · {festival.venue} ({festival.venueNote})
             </p>
 
             <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-paper/15 pt-4 sm:grid-cols-4">
@@ -299,7 +299,7 @@ function TicketWindow() {
   )
 }
 
-export default function Festival({ onIntent = () => {} }) {
+function Festival({ onIntent = () => {} }) {
   return (
     <section
       id="festival"
@@ -346,7 +346,7 @@ export default function Festival({ onIntent = () => {} }) {
               </span>
               <p className="eyebrow text-paper/60">Dates</p>
               <p className="mt-1 text-[0.9rem] font-semibold leading-snug">
-                Sat 12 – Sun 13 June 2027
+                {festival.dates}
               </p>
             </li>
             <li className="grid grid-cols-[auto_1fr] items-start gap-x-3">
@@ -355,9 +355,9 @@ export default function Festival({ onIntent = () => {} }) {
               </span>
               <p className="eyebrow text-paper/60">Hours</p>
               <p className="mt-1 text-[0.9rem] font-semibold leading-snug">
-                11:00–21:00 both days
+                {festival.hours}
                 <span className="mt-0.5 block text-[0.68rem] font-medium text-paper/60">
-                  Europe/London
+                  {festival.timezone}
                 </span>
               </p>
             </li>
@@ -367,9 +367,9 @@ export default function Festival({ onIntent = () => {} }) {
               </span>
               <p className="eyebrow text-paper/60">Venue</p>
               <p className="mt-1 text-[0.9rem] font-semibold leading-snug">
-                Riverside Fields, London
+                {festival.venue}
                 <span className="mt-0.5 block text-[0.68rem] font-medium text-marigold">
-                  (fictional venue)
+                  ({festival.venueNote})
                 </span>
               </p>
             </li>
@@ -509,7 +509,7 @@ export default function Festival({ onIntent = () => {} }) {
             </p>
             <p className="mt-5 flex items-center gap-2 text-[0.62rem] font-bold uppercase tracking-[0.13em] text-paper/55">
               <span className="h-1 w-1 rounded-full bg-crimson" aria-hidden="true" />
-              All times Europe/London
+              All times {festival.timezone}
             </p>
           </Reveal>
           <Reveal delay={0.08} className="lg:col-span-8">
@@ -530,7 +530,7 @@ export default function Festival({ onIntent = () => {} }) {
             <div className="mt-5 flex items-center gap-3 rounded-xl border border-paper/12 bg-paper/[0.04] px-4 py-3">
               <Icon name="map" size={18} className="shrink-0 text-marigold" />
               <p className="text-[0.72rem] leading-relaxed text-paper/55">
-                Riverside Fields, London
+                {festival.venue}
                 <span className="block text-paper/55">(fictional venue · not a real place)</span>
               </p>
             </div>
@@ -589,3 +589,5 @@ export default function Festival({ onIntent = () => {} }) {
     </section>
   )
 }
+
+export default memo(Festival)

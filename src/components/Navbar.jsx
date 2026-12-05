@@ -5,6 +5,25 @@ import Button from './Button'
 import Icon from './Icon'
 import { navLinks, site } from '../data/site'
 
+function scrollToSection(target, hash, updateHash) {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  // Native anchor navigation respects scroll-margin-top; older browsers need a manual offset.
+  const supportsScrollMargin = CSS.supports('scroll-margin-top', '1rem')
+
+  requestAnimationFrame(() => {
+    if (supportsScrollMargin) {
+      if (updateHash) window.location.hash = hash
+      return
+    }
+
+    const navbarHeight = 68 // 4.25rem in pixels
+    const targetPosition = target.getBoundingClientRect().top + window.scrollY - navbarHeight
+    window.scrollTo({ top: targetPosition, behavior: reduce ? 'auto' : 'smooth' })
+    if (updateHash) history.pushState(null, '', hash)
+  })
+}
+
 export default function Navbar() {
   const { scrollY } = useScroll()
   const [scrolled, setScrolled] = useState(false)
@@ -59,20 +78,7 @@ export default function Navbar() {
       const target = document.querySelector(hash)
       if (!target) return
 
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      const supportsScrollMargin = CSS.supports('scroll-margin-top', '1rem')
-
-      requestAnimationFrame(() => {
-        if (supportsScrollMargin) {
-          // Native anchor navigation - respects scroll-margin-top
-          // Already handled by browser for hash changes
-        } else {
-          // Manual offset calculation for older browsers
-          const navbarHeight = 68 // 4.25rem in pixels
-          const targetPosition = target.getBoundingClientRect().top + window.scrollY - navbarHeight
-          window.scrollTo({ top: targetPosition, behavior: reduce ? 'auto' : 'smooth' })
-        }
-      })
+      scrollToSection(target, hash, false)
     }
 
     window.addEventListener('popstate', handleHistoryNavigation)
@@ -92,24 +98,7 @@ export default function Navbar() {
     if (dialog?.open) dialog.close()
     document.body.style.overflow = ''
 
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    // Use native anchor navigation which respects scroll-margin-top CSS
-    // Fallback to scrollIntoView with offset calculation for older browsers
-    const supportsScrollMargin = CSS.supports('scroll-margin-top', '1rem')
-
-    requestAnimationFrame(() => {
-      if (supportsScrollMargin) {
-        // Native anchor navigation - respects scroll-margin-top
-        location.hash = href
-      } else {
-        // Manual offset calculation for older browsers
-        const navbarHeight = 68 // 4.25rem in pixels
-        const targetPosition = target.getBoundingClientRect().top + window.scrollY - navbarHeight
-        window.scrollTo({ top: targetPosition, behavior: reduce ? 'auto' : 'smooth' })
-        history.pushState(null, '', href)
-      }
-    })
+    scrollToSection(target, href, true)
   }
 
   return (

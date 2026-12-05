@@ -12,13 +12,11 @@
   --color-ink: #10142e;
   --color-muted: #5c5f72;
   --color-sand: #e8ddc7;
-  --color-sage: #5e7462;
 
   --font-display: "Fraunces", Georgia, "Times New Roman", serif;
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, monospace;
 
-  --radius-card: 1.5rem;
   --radius-pill: 999px;
 }
 
@@ -101,13 +99,6 @@
     font-weight: 500;
   }
 
-  .display-xl {
-    font-size: clamp(2.85rem, 7.2vw, 6.25rem);
-    line-height: 0.94;
-    letter-spacing: -0.04em;
-    font-weight: 500;
-  }
-
   .display-lg {
     font-size: clamp(2.35rem, 5.2vw, 4.5rem);
     line-height: 1;
@@ -128,14 +119,6 @@
 
   .text-balance {
     text-wrap: balance;
-  }
-
-  .hairline {
-    border-top: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent);
-  }
-
-  .hairline-light {
-    border-top: 1px solid color-mix(in srgb, var(--color-paper) 18%, transparent);
   }
 
   .btn {
@@ -206,15 +189,6 @@
     background: color-mix(in srgb, var(--color-ink) 5%, transparent);
   }
 
-  .btn-crimson {
-    background: var(--color-crimson);
-    color: var(--color-paper);
-  }
-
-  .btn-crimson:hover {
-    background: #971324;
-  }
-
   .icon-button {
     display: inline-flex;
     min-height: 2.75rem;
@@ -226,18 +200,6 @@
       background-color 200ms ease,
       color 200ms ease,
       border-color 200ms ease;
-  }
-
-  .card-paper {
-    border: 1px solid color-mix(in srgb, var(--color-ink) 13%, transparent);
-    border-radius: var(--radius-card);
-    background: var(--color-paper-bright);
-  }
-
-  .card-glass {
-    border: 1px solid color-mix(in srgb, var(--color-paper) 16%, transparent);
-    border-radius: var(--radius-card);
-    background: color-mix(in srgb, var(--color-paper) 6%, transparent);
   }
 
   .link-underline {
@@ -268,14 +230,6 @@
     transform-origin: left;
   }
 
-  .halftone {
-    background-image: radial-gradient(
-      color-mix(in srgb, currentColor 30%, transparent) 0.9px,
-      transparent 0.9px
-    );
-    background-size: 8px 8px;
-  }
-
   .dot-grid {
     background-image: radial-gradient(
       color-mix(in srgb, var(--color-ink) 14%, transparent) 0.8px,
@@ -283,14 +237,6 @@
     );
     background-position: center top;
     background-size: 22px 22px;
-  }
-
-  .batik-lines {
-    background-image: repeating-linear-gradient(
-      118deg,
-      color-mix(in srgb, currentColor 22%, transparent) 0 1px,
-      transparent 1px 15px
-    );
   }
 
   .grain::after {

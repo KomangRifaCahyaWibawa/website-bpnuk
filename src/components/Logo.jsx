@@ -1,4 +1,4 @@
-export function WauMark({ className = 'h-9 w-8' }) {
+function WauMark({ className = 'h-9 w-8' }) {
   return (
     <svg
       viewBox="0 0 40 44"

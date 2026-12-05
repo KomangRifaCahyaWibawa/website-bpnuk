@@ -5,7 +5,6 @@ const variantClasses = {
   dark: 'btn-dark',
   outlineLight: 'btn-outline-light',
   outlineDark: 'btn-outline-dark',
-  crimson: 'btn-crimson',
 }
 
 export default function Button({

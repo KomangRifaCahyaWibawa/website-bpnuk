@@ -113,7 +113,7 @@ export default function VisionMission() {
           <div className="group/values mt-6 grid gap-5 sm:grid-cols-3 lg:gap-6">
             {values.map((value, index) => (
               <Reveal key={value.word} delay={index * 0.07} className="h-full">
-                <article className="group/card relative flex h-full flex-col overflow-hidden rounded-2xl border border-ink/15 bg-white/80 p-7 shadow-[0_1px_0_rgba(16,20,46,0.04)] transition-all duration-300 ease-out group-hover/values:opacity-60 hover:-translate-y-1.5 hover:opacity-100! hover:shadow-[6px_6px_0px_#0E1528] sm:p-8">
+                <article className="group/card relative flex h-full flex-col overflow-hidden rounded-2xl border border-ink/15 bg-white/80 p-7 shadow-[0_1px_0_rgba(16,20,46,0.04)] transition duration-300 ease-out group-hover/values:opacity-60 hover:-translate-y-1.5 hover:opacity-100! hover:shadow-[6px_6px_0px_#0E1528] sm:p-8">
                   <span
                     className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-ink/10"
                     aria-hidden="true"
@@ -128,7 +128,7 @@ export default function VisionMission() {
                   <div className="relative flex items-center justify-between gap-4">
                     <span className="eyebrow text-crimson/80">Value</span>
                     <span
-                      className="font-mono text-[0.62rem] font-bold tracking-[0.14em] text-muted transition-all duration-300 ease-out group-hover/card:-translate-y-0.5 group-hover/card:text-crimson"
+                      className="font-mono text-[0.62rem] font-bold tracking-[0.14em] text-muted transition duration-300 ease-out group-hover/card:-translate-y-0.5 group-hover/card:text-crimson"
                       aria-hidden="true"
                     >
                       0{index + 1}
@@ -169,7 +169,7 @@ export default function VisionMission() {
           <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
             {commitments.map((item, index) => (
               <Reveal key={item.title} delay={index * 0.07} className="h-full">
-                <article className="group/card flex h-full flex-col rounded-xl border border-ink/15 bg-white/70 p-6 transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#0E1528] hover:bg-[#0E1528]">
+                <article className="group/card flex h-full flex-col rounded-xl border border-ink/15 bg-white/70 p-6 transition duration-300 ease-out hover:-translate-y-1 hover:border-[#0E1528] hover:bg-[#0E1528]">
                   <div className="flex items-start justify-between gap-4">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-crimson/10 text-crimson transition-colors duration-300 ease-out group-hover/card:bg-amber-400/15 group-hover/card:text-amber-400">
                       <Icon

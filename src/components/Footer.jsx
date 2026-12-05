@@ -1,5 +1,5 @@
-import Icon from '../components/Icon'
-import Logo from '../components/Logo'
+import Icon from './Icon'
+import Logo from './Logo'
 import { navLinks, site, socials } from '../data/site'
 
 const footerColumns = [

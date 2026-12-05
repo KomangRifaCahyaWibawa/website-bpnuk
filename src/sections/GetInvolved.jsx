@@ -15,7 +15,6 @@ export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
     onIntent(nextIntent)
     setSubmitted(false)
 
-    if (typeof window === 'undefined') return
     if (window.matchMedia('(min-width: 1024px)').matches) return
 
     const formCard = document.getElementById('join-form')
@@ -168,7 +167,7 @@ export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
                   </div>
                 </div>
               ) : (
-                <form className="mt-5 grid gap-4" onSubmit={handleSubmit} noValidate={false}>
+                <form className="mt-5 grid gap-4" onSubmit={handleSubmit}>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>
                       <label

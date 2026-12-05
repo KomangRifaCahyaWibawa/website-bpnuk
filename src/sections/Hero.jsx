@@ -16,7 +16,6 @@ const tickerItems = [
 ]
 
 function statText(stat) {
-  if (stat.display) return `${stat.display}${stat.suffix ?? ''}`
   const formatted = stat.separator
     ? new Intl.NumberFormat('en-GB').format(stat.value)
     : stat.value

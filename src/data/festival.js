@@ -6,7 +6,7 @@ export const festival = {
   hours: '11:00–21:00 both days',
   timezone: 'Europe/London',
   venue: 'Riverside Fields, London',
-  venueNote: 'Fictional venue',
+  venueNote: 'fictional venue',
   description:
     "Festival Rantau is the biggest Malaysian festival in Europe. For two days a London field turns into a kampung: a street of food stalls from every state, performers flown in from home, a kids' zone, careers talks and a pasar malam that runs until the lights go down. Everyone is welcome, Malaysian or not.",
 }
@@ -82,7 +82,6 @@ export const tickets = [
     note: 'until 31 Mar 2027',
     price: '£8',
     detail: 'Standard day pass, booked early',
-    highlight: true,
   },
   {
     id: 'standard',
