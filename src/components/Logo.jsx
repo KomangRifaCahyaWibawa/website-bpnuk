@@ -1,10 +1,11 @@
-function WauMark({ className = 'h-9 w-8' }) {
+export function WauMark({ className = 'h-9 w-8', decorative = false }) {
   return (
     <svg
       viewBox="0 0 40 44"
       className={className}
-      role="img"
-      aria-label="Rantau UK wau kite symbol"
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : 'Rantau UK wau kite symbol'}
+      aria-hidden={decorative ? 'true' : undefined}
       focusable="false"
     >
       <path d="M20 2 38 20 30 38 20 43 10 38 2 20Z" fill="#F5C400" />

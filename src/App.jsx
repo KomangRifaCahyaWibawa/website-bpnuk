@@ -1,5 +1,6 @@
 import BackToTop from './components/BackToTop'
 import Footer from './components/Footer'
+import IntroLoader from './components/IntroLoader'
 import Navbar from './components/Navbar'
 import About from './sections/About'
 import Committee from './sections/Committee'
@@ -12,6 +13,8 @@ import VisionMission from './sections/VisionMission'
 export default function App() {
   return (
     <div id="top">
+      <IntroLoader />
+
       <a href="#main" className="skip-link">
         Skip to main content
       </a>
