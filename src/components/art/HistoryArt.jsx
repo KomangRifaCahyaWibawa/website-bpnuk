@@ -1,3 +1,5 @@
+import { createContext, useContext, useId } from 'react'
+
 const palettes = {
   kitchen: { bg: '#E8DDC7', ink: '#0B1033', paper: '#F6F1E6', accent: '#B4182D', pop: '#F5C400' },
   hall: { bg: '#F5C400', ink: '#0B1033', paper: '#F6F1E6', accent: '#B4182D', pop: '#F6F1E6' },
@@ -9,13 +11,19 @@ const palettes = {
   together: { bg: '#F6F1E6', ink: '#0B1033', paper: '#E8DDC7', accent: '#B4182D', pop: '#F5C400' },
 }
 
+const ArtFrameContext = createContext({
+  idPrefix: 'history-art',
+  viewBox: '0 0 600 450',
+})
+
 function Frame({ variant, alt, children, palette }) {
   const p = palette ?? palettes[variant]
-  const dotId = `${variant}-dots`
-  const titleId = `${variant}-title`
+  const { idPrefix, viewBox } = useContext(ArtFrameContext)
+  const dotId = `${idPrefix}-dots`
+  const titleId = `${idPrefix}-title`
   return (
     <svg
-      viewBox="0 0 600 450"
+      viewBox={viewBox}
       className="h-full w-full"
       role="img"
       aria-labelledby={titleId}
@@ -645,7 +653,24 @@ const scenes = {
   together: Together,
 }
 
-export default function HistoryArt({ variant = 'kitchen', alt = '' }) {
+// Cropped 4:3 views of the same illustration — used for the extra carousel
+// slides until the committee swaps in real event photos.
+const focusViewBoxes = {
+  full: '0 0 600 450',
+  left: '40 80 380 285',
+  center: '110 60 380 285',
+  right: '180 95 380 285',
+}
+
+export default function HistoryArt({ variant = 'kitchen', alt = '', focus = 'full' }) {
+  const rawId = useId()
+  const idPrefix = `history-${variant}-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const Scene = scenes[variant] ?? Kitchen
-  return <Scene alt={alt} />
+  return (
+    <ArtFrameContext.Provider
+      value={{ idPrefix, viewBox: focusViewBoxes[focus] ?? focusViewBoxes.full }}
+    >
+      <Scene alt={alt} />
+    </ArtFrameContext.Provider>
+  )
 }

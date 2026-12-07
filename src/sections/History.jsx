@@ -1,9 +1,15 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useReducedMotion } from 'motion/react'
 import HistoryFlightPath from '../components/HistoryFlightPath'
+import Icon from '../components/Icon'
 import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
 import HistoryArt from '../components/art/HistoryArt'
 import { historyMilestones } from '../data/history'
+
+const AUTOPLAY_DELAY = 5500
+const SWIPE_THRESHOLD = 44
+const GESTURE_SLOP = 8
 
 function MilestoneContent({ item, index }) {
   return (
@@ -26,6 +32,342 @@ function MilestoneContent({ item, index }) {
         Chapter {String(index + 1).padStart(2, '0')} / {String(historyMilestones.length).padStart(2, '0')}
       </p>
     </>
+  )
+}
+
+function ChapterCarousel({ item, chapterIndex }) {
+  const slides = item.slides ?? []
+  const total = slides.length
+  const reduce = useReducedMotion() ?? false
+
+  const viewportRef = useRef(null)
+  const dotRefs = useRef([])
+  const hoverCapable = useRef(false)
+  const gesture = useRef({
+    active: false,
+    axis: null,
+    startX: 0,
+    startY: 0,
+    dx: 0,
+    pointerId: null,
+  })
+
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [dragX, setDragX] = useState(0)
+  const [dragging, setDragging] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const [inView, setInView] = useState(false)
+  const [pageVisible, setPageVisible] = useState(true)
+  const [playing, setPlaying] = useState(() => !reduce)
+
+  const activeSlide = slides[activeIndex] ?? slides[0] ?? null
+
+  useEffect(() => {
+    hoverCapable.current = window.matchMedia('(hover: hover)').matches
+  }, [])
+
+  useEffect(() => {
+    if (reduce) setPlaying(false)
+  }, [reduce])
+
+  useEffect(() => {
+    const handleVisibility = () => setPageVisible(!document.hidden)
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => document.removeEventListener('visibilitychange', handleVisibility)
+  }, [])
+
+  useEffect(() => {
+    const node = viewportRef.current
+    if (!node) return undefined
+    if (typeof IntersectionObserver === 'undefined') {
+      setInView(true)
+      return undefined
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.35 },
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+
+  // Gentle auto-advance only while the card is visible, untouched and on screen.
+  useEffect(() => {
+    if (
+      !playing ||
+      reduce ||
+      !inView ||
+      !pageVisible ||
+      hovered ||
+      focused ||
+      dragging ||
+      total < 2
+    ) {
+      return undefined
+    }
+
+    const timer = window.setTimeout(() => {
+      setActiveIndex((current) => (current + 1) % total)
+    }, AUTOPLAY_DELAY)
+
+    return () => window.clearTimeout(timer)
+  }, [playing, reduce, inView, pageVisible, hovered, focused, dragging, activeIndex, total])
+
+  const goTo = (next) => {
+    if (total < 2) return
+    setActiveIndex(((next % total) + total) % total)
+    setDragX(0)
+    setDragging(false)
+  }
+
+  const goPrev = () => goTo(activeIndex - 1)
+  const goNext = () => goTo(activeIndex + 1)
+
+  const togglePlaying = () => {
+    const next = !playing
+    setPlaying(next)
+    // Pressing "play" is explicit intent: resume even though the button keeps focus.
+    if (next) setFocused(false)
+  }
+
+  const beginGesture = (event) => {
+    if (total < 2) return
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    if (event.target.closest('button, a')) return
+
+    gesture.current = {
+      active: true,
+      axis: null,
+      startX: event.clientX,
+      startY: event.clientY,
+      dx: 0,
+      pointerId: event.pointerId,
+    }
+  }
+
+  const moveGesture = (event) => {
+    const state = gesture.current
+    if (!state.active || state.pointerId !== event.pointerId) return
+
+    const deltaX = event.clientX - state.startX
+    const deltaY = event.clientY - state.startY
+
+    if (!state.axis) {
+      if (Math.abs(deltaX) < GESTURE_SLOP && Math.abs(deltaY) < GESTURE_SLOP) return
+      state.axis = Math.abs(deltaX) > Math.abs(deltaY) ? 'x' : 'y'
+      if (state.axis === 'x') {
+        setDragging(true)
+        event.currentTarget.setPointerCapture?.(event.pointerId)
+      }
+    }
+
+    // Vertical gestures are left to the browser so page scrolling stays smooth.
+    if (state.axis !== 'x') return
+
+    const atStart = activeIndex === 0 && deltaX > 0
+    const atEnd = activeIndex === total - 1 && deltaX < 0
+    state.dx = atStart || atEnd ? deltaX * 0.35 : deltaX
+    setDragX(state.dx)
+  }
+
+  const endGesture = () => {
+    const state = gesture.current
+    if (!state.active) return
+
+    const wasHorizontal = state.axis === 'x'
+    const delta = state.dx
+    gesture.current = {
+      active: false,
+      axis: null,
+      startX: 0,
+      startY: 0,
+      dx: 0,
+      pointerId: null,
+    }
+    setDragging(false)
+    setDragX(0)
+
+    if (!wasHorizontal) return
+    if (delta <= -SWIPE_THRESHOLD) goTo(activeIndex + 1)
+    else if (delta >= SWIPE_THRESHOLD) goTo(activeIndex - 1)
+  }
+
+  const handleFocus = (event) => {
+    if (event.target.matches(':focus-visible')) setFocused(true)
+  }
+
+  const handleBlur = (event) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
+  }
+
+  const handleDotKeyDown = (event, dotIndex) => {
+    let target = null
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') target = (dotIndex + 1) % total
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp')
+      target = (dotIndex - 1 + total) % total
+    else if (event.key === 'Home') target = 0
+    else if (event.key === 'End') target = total - 1
+    if (target === null) return
+
+    event.preventDefault()
+    goTo(target)
+    window.requestAnimationFrame(() => dotRefs.current[target]?.focus())
+  }
+
+  const handleMouseEnter = () => {
+    if (hoverCapable.current) setHovered(true)
+  }
+
+  const trackStyle = {
+    transform: `translate3d(calc(${-activeIndex * 100}% + ${dragX}px), 0, 0)`,
+    transition:
+      dragging || reduce ? 'none' : 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
+  }
+
+  return (
+    <div
+      ref={viewportRef}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={`${item.year} — ${item.title}`}
+      className="touch-pan-y select-none"
+      onPointerDown={beginGesture}
+      onPointerMove={moveGesture}
+      onPointerUp={endGesture}
+      onPointerCancel={endGesture}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
+    >
+      <div className="relative aspect-[4/3] w-full overflow-hidden">
+        <div className="flex h-full w-full will-change-transform" style={trackStyle}>
+          {slides.map((slide, slideIndex) => (
+            <div
+              key={`${item.year}-slide-${slideIndex}`}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${slideIndex + 1} of ${total}`}
+              aria-hidden={slideIndex === activeIndex ? undefined : true}
+              className="h-full w-full shrink-0 basis-full"
+            >
+              {slide.type === 'image' ? (
+                <img
+                  src={slide.src}
+                  alt={slide.alt ?? ''}
+                  className="h-full w-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                />
+              ) : (
+                <HistoryArt
+                  variant={slide.art ?? 'kitchen'}
+                  focus={slide.focus ?? 'full'}
+                  alt={slide.alt ?? ''}
+                />
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-navy/75 to-transparent"
+          aria-hidden="true"
+        />
+
+        <span className="absolute left-3 top-3 z-20 rounded-full bg-navy/85 px-2.5 py-1 text-[0.56rem] font-extrabold uppercase tracking-[0.16em] text-paper/80 backdrop-blur-sm">
+          {item.year}
+        </span>
+
+        {total > 1 ? (
+          <>
+            <button
+              type="button"
+              onClick={goPrev}
+              aria-label="Previous slide"
+              className="absolute left-2 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-paper/20 bg-navy/65 text-paper/85 backdrop-blur-sm transition-colors before:absolute before:-inset-1 before:rounded-full before:content-[''] hover:bg-navy hover:text-marigold focus-visible:text-marigold sm:left-3"
+            >
+              <Icon name="chevronLeft" size={16} strokeWidth={2.2} />
+            </button>
+            <button
+              type="button"
+              onClick={goNext}
+              aria-label="Next slide"
+              className="absolute right-2 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-paper/20 bg-navy/65 text-paper/85 backdrop-blur-sm transition-colors before:absolute before:-inset-1 before:rounded-full before:content-[''] hover:bg-navy hover:text-marigold focus-visible:text-marigold sm:right-3"
+            >
+              <Icon name="chevronRight" size={16} strokeWidth={2.2} />
+            </button>
+          </>
+        ) : null}
+
+        {!reduce && total > 1 ? (
+          <button
+            type="button"
+            onClick={togglePlaying}
+            aria-label={
+              playing ? 'Pause automatic slide rotation' : 'Play automatic slide rotation'
+            }
+            className="absolute right-2 top-2 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-paper/20 bg-navy/65 text-paper/80 backdrop-blur-sm transition-colors before:absolute before:-inset-1.5 before:rounded-full before:content-[''] hover:text-marigold sm:right-3 sm:top-3"
+          >
+            <Icon name={playing ? 'pause' : 'play'} size={13} strokeWidth={2.1} />
+          </button>
+        ) : null}
+
+        <span
+          className="pointer-events-none absolute bottom-2.5 right-4 z-10 font-display text-[2.6rem] leading-none text-paper/20"
+          aria-hidden="true"
+        >
+          {String(chapterIndex + 1).padStart(2, '0')}
+        </span>
+      </div>
+
+      <div className="flex flex-col items-center gap-1 border-t border-paper/10 bg-navy/55 px-3 py-2.5 sm:flex-row sm:justify-between sm:gap-4">
+        <p className="order-2 min-w-0 text-center text-[0.62rem] leading-snug text-paper/60 sm:order-1 sm:flex-1 sm:truncate sm:text-left">
+          {activeSlide?.caption ?? item.note}
+        </p>
+
+        {total > 1 ? (
+          <div
+            role="group"
+            aria-label="Choose a slide"
+            className="order-1 flex items-center gap-0.5 sm:order-2"
+          >
+            {slides.map((slide, dotIndex) => {
+              const selected = dotIndex === activeIndex
+              return (
+                <button
+                  key={`${item.year}-dot-${dotIndex}`}
+                  ref={(node) => {
+                    dotRefs.current[dotIndex] = node
+                  }}
+                  type="button"
+                  onClick={() => goTo(dotIndex)}
+                  onKeyDown={(event) => handleDotKeyDown(event, dotIndex)}
+                  tabIndex={selected ? 0 : -1}
+                  aria-label={`Show slide ${dotIndex + 1} of ${total}${
+                    slide.caption ? `: ${slide.caption}` : ''
+                  }`}
+                  aria-current={selected ? 'true' : undefined}
+                  className="group/dot flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-paper/10 focus-visible:outline-offset-0 sm:h-8 sm:w-8"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${
+                      selected
+                        ? 'w-5 bg-marigold'
+                        : 'w-1.5 bg-paper/35 group-hover/dot:bg-paper/65'
+                    }`}
+                  />
+                </button>
+              )
+            })}
+          </div>
+        ) : null}
+      </div>
+    </div>
   )
 }
 
@@ -108,22 +450,11 @@ export default function History() {
                         artRefs.current[index] = node
                       }}
                       data-history-card={index + 1}
-                      className={`group relative overflow-hidden rounded-[1.35rem] border border-paper/15 bg-paper/5 shadow-[0_24px_70px_-34px_rgba(0,0,0,0.8)] ${
+                      className={`relative overflow-hidden rounded-[1.35rem] border border-paper/15 bg-paper/5 shadow-[0_24px_70px_-34px_rgba(0,0,0,0.8)] ${
                         artLeft ? 'lg:-rotate-[1.1deg]' : 'lg:rotate-[1.1deg]'
                       }`}
                     >
-                      <div className="aspect-[4/3] w-full overflow-hidden transition-transform duration-700 ease-out group-hover:scale-[1.025]">
-                        <HistoryArt variant={item.art} alt={item.artAlt} />
-                      </div>
-                      <span className="absolute left-4 top-4 rounded-full bg-navy/85 px-2.5 py-1 text-[0.56rem] font-extrabold uppercase tracking-[0.16em] text-paper/80 backdrop-blur-sm">
-                        {item.year}
-                      </span>
-                      <span
-                        className="absolute bottom-3 right-4 font-display text-[2.6rem] leading-none text-paper/20"
-                        aria-hidden="true"
-                      >
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
+                      <ChapterCarousel item={item} chapterIndex={index} />
                     </div>
                   </Reveal>
                 </div>
