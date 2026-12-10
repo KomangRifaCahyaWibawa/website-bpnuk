@@ -1,15 +1,41 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Button from '../components/Button'
 import Icon from '../components/Icon'
 import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
 import { formIntents, involvementOptions } from '../data/festival'
-import { site, testimonials } from '../data/site'
+import { faqs, testimonials } from '../data/site'
+
+function FaqItem({ faq }) {
+  return (
+    <details className="group border-b border-ink/12">
+      <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
+        <span className="font-display text-[1.2rem] leading-snug tracking-[-0.02em] text-ink sm:text-[1.35rem]">
+          {faq.question}
+        </span>
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink/65 transition-[transform,border-color,color] duration-300 group-open:rotate-45 group-open:border-crimson group-open:text-crimson">
+          <Icon name="plus" size={15} strokeWidth={2} />
+        </span>
+      </summary>
+      <p className="max-w-xl pb-5 pr-10 text-[0.9rem] leading-relaxed text-muted">
+        {faq.answer}
+      </p>
+    </details>
+  )
+}
 
 export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
   const [form, setForm] = useState({ name: '', email: '', message: '' })
   const [submitted, setSubmitted] = useState(false)
+  const successRef = useRef(null)
   const active = formIntents[intent] ?? formIntents.join
+  const firstName = form.name.trim().split(/\s+/)[0]
+
+  useEffect(() => {
+    if (!submitted) return undefined
+    const frame = requestAnimationFrame(() => successRef.current?.focus())
+    return () => cancelAnimationFrame(frame)
+  }, [submitted])
 
   const selectIntent = (nextIntent) => {
     onIntent(nextIntent)
@@ -92,15 +118,15 @@ export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
                           <span className="font-display text-[1.3rem] leading-tight tracking-[-0.03em] text-ink">
                             {option.title}
                           </span>
-                          <span className="text-[0.55rem] font-extrabold uppercase tracking-[0.13em] text-muted">
+                          <span className="font-mono text-[0.75rem] font-bold tracking-[0.12em] text-muted">
                             0{index + 1}
                           </span>
                         </span>
-                        <span className="mt-1.5 block text-[0.84rem] leading-relaxed text-muted">
+                        <span className="mt-1.5 block text-[0.88rem] leading-relaxed text-muted">
                           {option.description}
                         </span>
                         <span
-                          className={`mt-3 inline-flex items-center gap-1.5 text-[0.58rem] font-extrabold uppercase tracking-[0.13em] ${
+                          className={`mt-3 inline-flex items-center gap-1.5 text-[0.75rem] font-extrabold uppercase tracking-[0.1em] ${
                             selected ? 'text-crimson' : 'text-ink/65 group-hover:text-crimson'
                           }`}
                         >
@@ -115,7 +141,7 @@ export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
             </div>
 
             <Reveal delay={0.1}>
-              <p className="mt-4 flex items-start gap-2 text-[0.68rem] leading-relaxed text-muted">
+              <p className="mt-4 flex items-start gap-2 text-[0.8rem] leading-relaxed text-muted">
                 <span
                   className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-crimson"
                   aria-hidden="true"
@@ -136,7 +162,7 @@ export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
                   <h3 className="font-display text-[1.65rem] leading-tight tracking-[-0.035em] text-ink">
                     {active.label}
                   </h3>
-                  <p className="mt-1.5 max-w-md text-[0.78rem] leading-relaxed text-muted">
+                  <p className="mt-1.5 max-w-md text-[0.84rem] leading-relaxed text-muted">
                     {active.description}
                   </p>
                 </div>
@@ -146,17 +172,43 @@ export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
               </div>
 
               {submitted ? (
-                <div className="py-4" role="status" aria-live="polite">
+                <div className="py-4">
                   <span className="flex h-12 w-12 items-center justify-center rounded-full bg-marigold text-navy">
                     <Icon name="check" size={22} strokeWidth={2.4} />
                   </span>
-                  <p className="mt-4 font-display text-[1.65rem] leading-tight tracking-[-0.03em] text-ink">
-                    Thanks — this is a front-end preview.
+                  <h4
+                    ref={successRef}
+                    tabIndex={-1}
+                    className="mt-4 font-display text-[1.65rem] leading-tight tracking-[-0.03em] text-ink focus:outline-none"
+                  >
+                    {firstName ? `Thanks, ${firstName}.` : 'Thanks — preview ready.'}
+                  </h4>
+                  <p className="mt-2 text-[0.9rem] leading-relaxed text-muted">
+                    This is a front-end preview. Nothing was sent, stored or shared — here is what
+                    a real request would look like.
                   </p>
-                  <p className="mt-2 text-[0.88rem] leading-relaxed text-muted">
-                    Nothing was sent or stored. No email, no database, no backend — just a
-                    front-end prototype doing its best impression of a real form.
-                  </p>
+
+                  <dl className="mt-4 grid gap-2 rounded-xl border border-ink/12 bg-paper p-4 text-[0.85rem]">
+                    <div className="flex items-baseline justify-between gap-4">
+                      <dt className="text-muted">Path</dt>
+                      <dd className="text-right font-semibold text-ink">{active.label}</dd>
+                    </div>
+                    {form.name.trim() ? (
+                      <div className="flex items-baseline justify-between gap-4">
+                        <dt className="text-muted">Name</dt>
+                        <dd className="text-right font-semibold text-ink">{form.name.trim()}</dd>
+                      </div>
+                    ) : null}
+                    {form.email.trim() ? (
+                      <div className="flex items-baseline justify-between gap-4">
+                        <dt className="shrink-0 text-muted">Email</dt>
+                        <dd className="min-w-0 break-all text-right font-semibold text-ink">
+                          {form.email.trim()}
+                        </dd>
+                      </div>
+                    ) : null}
+                  </dl>
+
                   <div className="mt-5 flex flex-wrap gap-2.5">
                     <Button variant="dark" icon="arrowRight" onClick={resetForm}>
                       Start again
@@ -172,7 +224,7 @@ export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
                     <div>
                       <label
                         htmlFor="join-name"
-                        className="text-[0.62rem] font-extrabold uppercase tracking-[0.13em] text-ink"
+                        className="text-[0.75rem] font-extrabold uppercase tracking-[0.12em] text-ink"
                       >
                         Name <span className="text-crimson">*</span>
                       </label>
@@ -191,7 +243,7 @@ export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
                     <div>
                       <label
                         htmlFor="join-email"
-                        className="text-[0.62rem] font-extrabold uppercase tracking-[0.13em] text-ink"
+                        className="text-[0.75rem] font-extrabold uppercase tracking-[0.12em] text-ink"
                       >
                         Email <span className="text-crimson">*</span>
                       </label>
@@ -212,7 +264,7 @@ export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
                   <div>
                     <label
                       htmlFor="join-message"
-                      className="text-[0.62rem] font-extrabold uppercase tracking-[0.13em] text-ink"
+                      className="text-[0.75rem] font-extrabold uppercase tracking-[0.12em] text-ink"
                     >
                       {active.messageLabel}
                     </label>
@@ -228,19 +280,18 @@ export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
                   </div>
 
                   <div className="rounded-xl border border-marigold/40 bg-marigold/15 p-3">
-                    <p className="flex items-start gap-2 text-[0.68rem] leading-relaxed text-ink/70">
+                    <p className="flex items-start gap-2 text-[0.8rem] leading-relaxed text-ink/75">
                       <span
                         className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-crimson"
                         aria-hidden="true"
                       />
-                      Please use fictional details only — nothing is sent, stored or shared. This
-                      site has no backend.
+                      Use fictional details only. This preview never sends or stores anything.
                     </p>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <p className="max-w-[15rem] text-[0.62rem] leading-relaxed text-muted">
-                      No real personal data is collected. No API requests are made.
+                    <p className="max-w-[15rem] text-[0.75rem] leading-relaxed text-muted">
+                      Nothing leaves your browser.
                     </p>
                     <Button type="submit" icon="send" className="shrink-0">
                       Preview message
@@ -255,9 +306,36 @@ export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
         <div className="mt-16">
           <Reveal>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-ink/15 pt-3">
+              <span className="eyebrow text-crimson">Questions</span>
+              <span className="hidden h-px flex-1 bg-ink/10 sm:block" aria-hidden="true" />
+              <span className="eyebrow text-muted">Before you ask</span>
+            </div>
+          </Reveal>
+
+          <div className="mt-4 grid gap-x-10 lg:grid-cols-2 lg:items-start">
+            <div>
+              {faqs.slice(0, 3).map((faq, index) => (
+                <Reveal key={faq.question} delay={index * 0.03}>
+                  <FaqItem faq={faq} />
+                </Reveal>
+              ))}
+            </div>
+            <div>
+              {faqs.slice(3).map((faq, index) => (
+                <Reveal key={faq.question} delay={(index + 1) * 0.03}>
+                  <FaqItem faq={faq} />
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-16">
+          <Reveal>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-ink/15 pt-3">
               <span className="eyebrow text-crimson">Voices</span>
               <span className="hidden h-px flex-1 bg-ink/10 sm:block" aria-hidden="true" />
-              <span className="eyebrow text-muted">Fictional members, familiar feelings</span>
+              <span className="eyebrow text-muted">Two members, two reasons</span>
             </div>
           </Reveal>
 
@@ -294,10 +372,10 @@ export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
                       {testimonial.name.charAt(0)}
                     </span>
                     <span>
-                      <span className="block text-[0.8rem] font-bold">{testimonial.name}</span>
+                      <span className="block text-[0.85rem] font-bold">{testimonial.name}</span>
                       <span
-                        className={`block text-[0.66rem] ${
-                          index === 0 ? 'text-navy/80' : 'text-paper/60'
+                        className={`block text-[0.75rem] ${
+                          index === 0 ? 'text-navy/80' : 'text-paper/70'
                         }`}
                       >
                         {testimonial.detail}
@@ -310,9 +388,8 @@ export default function GetInvolved({ intent = 'join', onIntent = () => {} }) {
           </div>
         </div>
 
-        <p className="mt-6 text-[0.65rem] leading-relaxed text-muted">
-          Every person, quote, statistic and event on this page is fictional, created for the{' '}
-          {site.hackathon} hackathon.
+        <p className="mt-6 text-[0.75rem] leading-relaxed text-muted">
+          Voices and stories are fictional, written for the WEB &apos;26 demo.
         </p>
       </div>
     </section>

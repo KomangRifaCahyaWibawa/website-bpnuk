@@ -3,7 +3,7 @@ import { venueZones } from '../../data/festival'
 const toneStyles = {
   yellow: 'bg-marigold text-navy',
   red: 'bg-crimson text-paper',
-  cream: 'bg-paper text-navy',
+  cream: 'bg-sand text-navy',
 }
 
 export default function VenuePlan() {
@@ -141,7 +141,7 @@ export default function VenuePlan() {
           <span
             key={zone.id}
             aria-hidden="true"
-            className={`absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-navy/30 text-[0.65rem] font-extrabold shadow-sm ${toneStyles[zone.tone]}`}
+            className={`absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-navy/40 text-[0.75rem] font-extrabold shadow-sm ${toneStyles[zone.tone]}`}
             style={{ left: `${zone.x}%`, top: `${zone.y}%` }}
           >
             {index + 1}
@@ -154,7 +154,7 @@ export default function VenuePlan() {
           {venueZones.map((zone, index) => (
             <li key={zone.id} className="flex items-center gap-3 border-b border-ink/10 pb-2.5">
               <span
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[0.6rem] font-extrabold ${toneStyles[zone.tone]}`}
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-navy/25 text-[0.75rem] font-extrabold ${toneStyles[zone.tone]}`}
               >
                 {index + 1}
               </span>
@@ -162,8 +162,8 @@ export default function VenuePlan() {
             </li>
           ))}
         </ol>
-        <p className="mt-4 text-xs leading-relaxed text-muted">
-          Illustrative site plan, not to scale. Riverside Fields is a fictional venue.
+        <p className="mt-4 text-[0.8rem] leading-relaxed text-muted">
+          Illustrative site plan, not to scale.
         </p>
       </div>
     </div>

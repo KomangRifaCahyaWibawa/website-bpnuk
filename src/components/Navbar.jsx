@@ -5,6 +5,13 @@ import Button from './Button'
 import Icon from './Icon'
 import { navLinks, site } from '../data/site'
 
+function focusSectionHeading(target) {
+  const heading = target.querySelector('h1, h2, h3')
+  if (!heading) return
+  if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
+  heading.focus({ preventScroll: true })
+}
+
 function scrollToSection(target, hash, updateHash) {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -14,13 +21,15 @@ function scrollToSection(target, hash, updateHash) {
   requestAnimationFrame(() => {
     if (supportsScrollMargin) {
       if (updateHash) window.location.hash = hash
-      return
+    } else {
+      const navbarHeight = 68 // 4.25rem in pixels
+      const targetPosition = target.getBoundingClientRect().top + window.scrollY - navbarHeight
+      window.scrollTo({ top: targetPosition, behavior: reduce ? 'auto' : 'smooth' })
+      if (updateHash) history.pushState(null, '', hash)
     }
 
-    const navbarHeight = 68 // 4.25rem in pixels
-    const targetPosition = target.getBoundingClientRect().top + window.scrollY - navbarHeight
-    window.scrollTo({ top: targetPosition, behavior: reduce ? 'auto' : 'smooth' })
-    if (updateHash) history.pushState(null, '', hash)
+    // Move keyboard and screen-reader context into the destination section.
+    focusSectionHeading(target)
   })
 }
 
@@ -29,6 +38,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [hidden, setHidden] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [activeSection, setActiveSection] = useState('')
   const lastY = useRef(0)
   const menuRef = useRef(null)
   const closeButtonRef = useRef(null)
@@ -44,6 +54,15 @@ export default function Navbar() {
     }
 
     lastY.current = y
+
+    // Lightweight scrollspy: the last nav section whose top has passed the header wins.
+    let current = ''
+    for (const link of navLinks) {
+      const section = document.getElementById(link.href.slice(1))
+      if (!section) continue
+      if (section.getBoundingClientRect().top <= 140) current = link.href.slice(1)
+    }
+    setActiveSection((previous) => (previous === current ? previous : current))
   })
 
   useEffect(() => {
@@ -115,20 +134,40 @@ export default function Navbar() {
         <div className="container-editorial flex h-[4.25rem] items-center justify-between gap-6">
           <Logo tone={scrolled ? 'dark' : 'light'} compact />
 
-          <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex xl:gap-8">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={(event) => handleAnchorNavigation(event, link.href)}
-                className={`text-[0.8rem] font-semibold tracking-[-0.01em] transition-colors ${
-                  scrolled ? 'text-ink/70 hover:text-crimson' : 'text-paper/75 hover:text-marigold'
-                }`}
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
+          <div className="ml-auto hidden items-center gap-4 lg:flex xl:gap-6">
+            <nav aria-label="Primary" className="flex items-center gap-4 xl:gap-6">
+              {navLinks.map((link) => {
+                const active = activeSection === link.href.slice(1)
+                return (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    aria-current={active ? 'location' : undefined}
+                    onClick={(event) => handleAnchorNavigation(event, link.href)}
+                    className={`relative py-2 text-[0.8rem] font-semibold tracking-[-0.01em] transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:transition-transform after:duration-300 ${
+                      active
+                        ? scrolled
+                          ? 'text-crimson after:scale-x-100 after:bg-crimson'
+                          : 'text-marigold after:scale-x-100 after:bg-marigold'
+                        : scrolled
+                          ? 'text-ink/70 after:scale-x-0 after:bg-crimson hover:text-crimson'
+                          : 'text-paper/75 after:scale-x-0 after:bg-marigold hover:text-marigold'
+                    }`}
+                  >
+                    {link.label}
+                  </a>
+                )
+              })}
+            </nav>
+            <Button
+              href="#get-involved"
+              icon="arrowRight"
+              onClick={(event) => handleAnchorNavigation(event, '#get-involved')}
+              className="min-h-10 px-4 text-[0.78rem]"
+            >
+              Join us
+            </Button>
+          </div>
 
           <div className="flex items-center lg:hidden">
             <button
@@ -182,6 +221,9 @@ export default function Navbar() {
                   <li key={link.href}>
                     <a
                       href={link.href}
+                      aria-current={
+                        activeSection === link.href.slice(1) ? 'location' : undefined
+                      }
                       onClick={(event) => handleAnchorNavigation(event, link.href)}
                       className="group flex items-center justify-between border-b border-paper/10 py-3"
                     >
@@ -192,7 +234,7 @@ export default function Navbar() {
                         name="arrowUpRight"
                         size={15}
                         strokeWidth={2}
-                        className="text-paper/35 transition-colors group-hover:text-marigold"
+                        className="text-paper/55 transition-colors group-hover:text-marigold"
                       />
                     </a>
                   </li>
@@ -211,7 +253,7 @@ export default function Navbar() {
               </Button>
             </div>
 
-            <p className="mt-8 max-w-xs text-[0.74rem] leading-relaxed text-paper/60">
+            <p className="mt-8 max-w-xs text-[0.8rem] leading-relaxed text-paper/70">
               Rantau UK is a fictional organisation created for the {site.hackathon} hackathon.
             </p>
           </div>

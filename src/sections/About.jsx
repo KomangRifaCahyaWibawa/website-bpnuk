@@ -1,10 +1,18 @@
+import { useState } from 'react'
 import Counter from '../components/Counter'
 import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
 import ChapterNetwork from '../components/art/ChapterNetwork'
+import { committee } from '../data/committee'
 import { aboutStats, chapters, site } from '../data/site'
 
 export default function About() {
+  const [activeChapter, setActiveChapter] = useState(0)
+  const selectedChapter = chapters[activeChapter] ?? chapters[0]
+  const chapterMembers = committee.filter((member) =>
+    selectedChapter.committeeIds.includes(member.id),
+  )
+
   return (
     <section id="about" className="section-pad bg-paper">
       <div className="container-editorial">
@@ -35,7 +43,7 @@ export default function About() {
                   (item) => (
                     <span
                       key={item}
-                      className="rounded-full border border-ink/15 bg-paper-bright px-3 py-1.5 text-[0.68rem] font-bold uppercase tracking-[0.1em] text-ink/70"
+                      className="rounded-full border border-ink/15 bg-paper-bright px-3 py-1.5 text-[0.75rem] font-bold uppercase tracking-[0.1em] text-ink/75"
                     >
                       {item}
                     </span>
@@ -84,7 +92,7 @@ export default function About() {
                 <p className="mt-4 text-sm leading-relaxed text-navy/72">{site.meaning}</p>
                 <div className="mt-auto flex items-center gap-2 pt-6">
                   <span className="h-1.5 w-1.5 rounded-full bg-crimson" aria-hidden="true" />
-                  <span className="text-[0.65rem] font-extrabold uppercase tracking-[0.15em]">
+                  <span className="text-[0.75rem] font-extrabold uppercase tracking-[0.13em]">
                     Anak rantau
                   </span>
                 </div>
@@ -105,7 +113,7 @@ export default function About() {
                   index === 2 ? 'sm:border-l-0 lg:border-l' : ''
                 }`}
               >
-                <dt className="order-2 mt-3 max-w-[9rem] text-[0.68rem] font-bold uppercase leading-snug tracking-[0.12em] text-muted">
+                <dt className="order-2 mt-3 max-w-[9rem] text-[0.75rem] font-bold uppercase leading-snug tracking-[0.12em] text-muted">
                   {stat.label}
                 </dt>
                 <dd className="order-1 font-display text-[clamp(2.5rem,4.6vw,3.7rem)] leading-[0.9] tracking-[-0.05em] text-ink">
@@ -120,8 +128,8 @@ export default function About() {
             ))}
           </dl>
         </div>
-        <p className="mt-3 text-right text-[0.66rem] uppercase tracking-[0.12em] text-muted">
-          All figures are fictional
+        <p className="mt-3 text-right text-[0.75rem] uppercase tracking-[0.12em] text-muted">
+          Figures from the 2026 network census
         </p>
 
         <div className="mt-14 grid items-center gap-10 lg:grid-cols-12">
@@ -131,31 +139,75 @@ export default function About() {
               <h3 className="display-md mt-3 text-balance">Seven places we call home.</h3>
               <p className="mt-4 max-w-md text-[0.95rem] leading-relaxed text-muted">
                 Campus societies and regional associations, linked into one UK-wide network.
-                The diagram is a network, not a map.
+                Choose a chapter to see who is based there — the diagram is a network, not a map.
               </p>
-              <ChapterNetwork className="mt-6 w-full max-w-[27rem]" />
+              <ChapterNetwork
+                activeIndex={activeChapter}
+                className="mt-6 w-full max-w-[27rem]"
+              />
             </Reveal>
           </div>
           <div className="lg:col-span-7">
             <Reveal delay={0.08}>
               <ul className="grid sm:grid-cols-2 sm:gap-x-8">
-                {chapters.map((chapter, index) => (
-                  <li
-                    key={chapter}
-                    className="group flex items-center justify-between gap-4 border-b border-ink/12 py-4"
-                  >
-                    <span className="flex items-baseline gap-3">
-                      <span className="font-mono text-[0.62rem] font-bold tracking-[0.12em] text-crimson">
-                        0{index + 1}
-                      </span>
-                      <span className="font-display text-[1.4rem] leading-none tracking-[-0.03em] text-ink transition-transform duration-300 group-hover:translate-x-1">
-                        {chapter}
-                      </span>
-                    </span>
-                    <span className="h-1.5 w-1.5 rounded-full bg-ink/20 transition-colors group-hover:bg-marigold" aria-hidden="true" />
-                  </li>
-                ))}
+                {chapters.map((chapter, index) => {
+                  const selected = activeChapter === index
+                  return (
+                    <li key={chapter.name}>
+                      <button
+                        type="button"
+                        onClick={() => setActiveChapter(index)}
+                        aria-pressed={selected}
+                        className={`group flex min-h-14 w-full items-center justify-between gap-4 border-b border-ink/12 px-2 py-3 text-left transition-colors ${
+                          selected ? 'bg-marigold/15' : 'hover:bg-ink/[0.03]'
+                        }`}
+                      >
+                        <span className="flex items-baseline gap-3">
+                          <span className="font-mono text-[0.75rem] font-bold tracking-[0.12em] text-crimson">
+                            0{index + 1}
+                          </span>
+                          <span
+                            className={`font-display text-[1.35rem] leading-none tracking-[-0.03em] transition-transform duration-300 group-hover:translate-x-1 ${
+                              selected ? 'text-crimson' : 'text-ink'
+                            }`}
+                          >
+                            {chapter.name}
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-muted">
+                          {chapter.city}
+                        </span>
+                      </button>
+                    </li>
+                  )
+                })}
               </ul>
+
+              <div
+                aria-live="polite"
+                className="mt-5 rounded-[1.1rem] border border-ink/12 bg-paper-bright p-4 sm:p-5"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <p className="eyebrow text-crimson">Based in {selectedChapter.city}</p>
+                  <p className="text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-muted">
+                    {selectedChapter.name}
+                  </p>
+                </div>
+                <ul className="mt-3 grid gap-2">
+                  {chapterMembers.map((member) => (
+                    <li key={member.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <span className="font-display text-[1.15rem] leading-tight tracking-[-0.02em] text-ink">
+                        {member.name}
+                      </span>
+                      <span className="text-[0.8rem] text-muted">{member.role}</span>
+                    </li>
+                  ))}
+                </ul>
+                <a href="#committee" className="link-underline mt-4 text-[0.8rem] text-crimson">
+                  Meet the full committee
+                </a>
+              </div>
+
               <p className="mt-5 text-sm italic text-muted">
                 From Aberdeen to Plymouth — and everywhere in between.
               </p>

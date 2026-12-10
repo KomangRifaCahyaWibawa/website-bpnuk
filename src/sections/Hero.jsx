@@ -2,9 +2,8 @@ import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import Button from '../components/Button'
 import Icon from '../components/Icon'
-import Reveal from '../components/Reveal'
 import HeroArt from '../components/art/HeroArt'
-import { aboutStats, site } from '../data/site'
+import { site } from '../data/site'
 
 const tickerItems = [
   '42 affiliated associations',
@@ -15,11 +14,17 @@ const tickerItems = [
   'Far from home, close at heart',
 ]
 
-function statText(stat) {
-  const formatted = stat.separator
-    ? new Intl.NumberFormat('en-GB').format(stat.value)
-    : stat.value
-  return `${formatted}${stat.suffix ?? ''}`
+function HeroReveal({ ready, delay = 0, children }) {
+  const reduce = useReducedMotion()
+  return (
+    <motion.div
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 24 }}
+      animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: reduce ? 0 : 24 }}
+      transition={{ duration: 0.68, delay: ready ? delay : 0, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  )
 }
 
 function TickerRow({ hidden = false }) {
@@ -27,7 +32,7 @@ function TickerRow({ hidden = false }) {
     <div className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
       {tickerItems.map((item) => (
         <span key={item} className="flex items-center">
-          <span className="whitespace-nowrap px-5 text-[0.66rem] font-extrabold uppercase tracking-[0.16em]">
+          <span className="whitespace-nowrap px-5 text-[0.75rem] font-extrabold uppercase tracking-[0.14em]">
             {item}
           </span>
           <Icon name="kite" size={13} strokeWidth={1.8} className="text-navy/45" />
@@ -37,7 +42,7 @@ function TickerRow({ hidden = false }) {
   )
 }
 
-export default function Hero() {
+export default function Hero({ introComplete = true }) {
   const artRef = useRef(null)
   const reduce = useReducedMotion()
   const { scrollYProgress } = useScroll({
@@ -72,33 +77,35 @@ export default function Hero() {
 
       <div className="container-editorial relative z-10 grid gap-14 pb-16 pt-12 sm:pt-16 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pb-24 lg:pt-20">
         <div className="lg:col-span-7 xl:col-span-7">
-          <Reveal>
-            <p className="eyebrow flex items-center gap-3 text-marigold">
+          <HeroReveal ready={introComplete}>
+            <p className="eyebrow flex flex-wrap items-center gap-x-3 gap-y-1 text-marigold">
               <span className="h-px w-8 bg-marigold/60" aria-hidden="true" />
-              {site.fullName} · Est. {site.founded}
+              <span>{site.fullName}</span>
+              <span aria-hidden="true">·</span>
+              <span className="whitespace-nowrap">Est. {site.founded}</span>
             </p>
-          </Reveal>
+          </HeroReveal>
 
-          <Reveal delay={0.07}>
+          <HeroReveal ready={introComplete} delay={0.07}>
             <h1 className="display-hero mt-5 text-balance">
               <span className="block text-paper">Rantau</span>
               <span className="block italic text-marigold">
                 UK<span className="text-crimson">.</span>
               </span>
             </h1>
-          </Reveal>
+          </HeroReveal>
 
-          <Reveal delay={0.14}>
+          <HeroReveal ready={introComplete} delay={0.14}>
             <p className="mt-7 font-display text-[clamp(1.45rem,3vw,2.1rem)] italic text-paper/90">
               {site.tagline}
             </p>
-            <p className="mt-5 max-w-xl text-pretty text-[0.98rem] leading-relaxed text-paper/64">
+            <p className="mt-5 max-w-xl text-pretty text-[0.98rem] leading-relaxed text-paper/70">
               {site.meaning}
             </p>
-          </Reveal>
+          </HeroReveal>
 
-          <Reveal delay={0.21}>
-            <div className="mt-8 flex flex-col sm:flex-row gap-3">
+          <HeroReveal ready={introComplete} delay={0.21}>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button
                 href="#get-involved"
                 icon="arrowRight"
@@ -108,26 +115,15 @@ export default function Hero() {
                 Join Rantau UK — it&apos;s free
               </Button>
               <Button
-                href="#festival"
+                href="#tickets"
                 variant="outlineLight"
                 icon="ticket"
-                className="w-full sm:w-auto px-6"
+                className="w-full px-6 sm:w-auto"
               >
                 Get Festival tickets
               </Button>
             </div>
-          </Reveal>
-
-          <Reveal delay={0.28}>
-            <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-paper/10 pt-5 text-[0.7rem] font-semibold uppercase tracking-[0.13em] text-paper/60">
-              {aboutStats.slice(1, 4).map((stat) => (
-                <span key={stat.label} className="flex shrink-0 items-center gap-2 whitespace-nowrap">
-                  <span className="h-1 w-1 rounded-full bg-crimson" aria-hidden="true" />
-                  {statText(stat)} {stat.label}
-                </span>
-              ))}
-            </div>
-          </Reveal>
+          </HeroReveal>
         </div>
 
         <div className="relative lg:col-span-5 xl:col-span-5">
@@ -135,8 +131,12 @@ export default function Hero() {
             ref={artRef}
             className="relative mx-auto max-w-[31rem] lg:mr-0"
             initial={reduce ? { opacity: 0 } : { opacity: 0, y: 26, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            animate={
+              introComplete
+                ? { opacity: 1, y: 0, scale: 1 }
+                : { opacity: 0, y: reduce ? 0 : 26, scale: reduce ? 1 : 0.985 }
+            }
+            transition={{ duration: 0.9, delay: introComplete ? 0.15 : 0, ease: [0.22, 1, 0.36, 1] }}
           >
             <div
               className="absolute -inset-3 rotate-2 rounded-[2rem] bg-crimson/25"
@@ -147,10 +147,10 @@ export default function Hero() {
                 <HeroArt className="aspect-[4/5] w-full" />
               </motion.div>
               <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/95 via-navy/55 to-transparent px-5 pb-4 pt-16">
-                <p className="text-[0.64rem] font-bold uppercase tracking-[0.17em] text-marigold">
+                <p className="text-[0.75rem] font-bold uppercase tracking-[0.15em] text-marigold">
                   Kuala Lumpur → London · since 1998
                 </p>
-                <p className="mt-1 text-xs text-paper/60">
+                <p className="mt-1 text-[0.8rem] leading-relaxed text-paper/70">
                   A network in motion — an original Rantau UK illustration.
                 </p>
               </div>

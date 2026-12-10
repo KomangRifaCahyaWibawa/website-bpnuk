@@ -66,7 +66,7 @@ export default function VisionMission() {
                 <span className="flex h-9 w-9 items-center justify-center rounded-full border border-navy/20">
                   <Icon name="kite" size={17} strokeWidth={1.8} />
                 </span>
-                <p className="text-[0.68rem] font-bold uppercase tracking-[0.13em] text-navy/80">
+                <p className="text-[0.75rem] font-bold uppercase tracking-[0.11em] text-navy/80">
                   Far from home, close at heart
                 </p>
               </div>
@@ -93,7 +93,7 @@ export default function VisionMission() {
                 and <span className="text-marigold">celebrate</span> Malaysians across the UK, so{' '}
                 <span className="italic text-paper">no one has to find their way alone.</span>
               </p>
-              <p className="relative mt-auto border-t border-paper/12 pt-5 text-sm leading-relaxed text-paper/60">
+              <p className="relative mt-auto border-t border-paper/12 pt-5 text-sm leading-relaxed text-paper/70">
                 Three verbs. One promise. Every chapter, every volunteer and every festival is
                 measured against them.
               </p>
@@ -126,9 +126,9 @@ export default function VisionMission() {
                   <WauMotif className="pointer-events-none absolute -bottom-14 -right-10 h-52 w-40 origin-center text-navy opacity-[0.04] transition-transform duration-500 ease-out group-hover/card:rotate-6 group-hover/card:scale-105" />
 
                   <div className="relative flex items-center justify-between gap-4">
-                    <span className="eyebrow text-crimson/80">Value</span>
+                    <span className="eyebrow text-crimson">Value</span>
                     <span
-                      className="font-mono text-[0.62rem] font-bold tracking-[0.14em] text-muted transition duration-300 ease-out group-hover/card:-translate-y-0.5 group-hover/card:text-crimson"
+                      className="font-mono text-[0.75rem] font-bold tracking-[0.12em] text-muted transition duration-300 ease-out group-hover/card:-translate-y-0.5 group-hover/card:text-crimson"
                       aria-hidden="true"
                     >
                       0{index + 1}
@@ -180,7 +180,7 @@ export default function VisionMission() {
                       />
                     </span>
                     <span
-                      className="font-mono text-[0.58rem] font-bold tracking-[0.14em] text-muted transition-colors duration-300 ease-out group-hover/card:text-amber-400"
+                      className="font-mono text-[0.75rem] font-bold tracking-[0.12em] text-muted transition-colors duration-300 ease-out group-hover/card:text-amber-400"
                       aria-hidden="true"
                     >
                       0{index + 1}
@@ -190,7 +190,7 @@ export default function VisionMission() {
                   <h3 className="mt-5 font-display text-[1.55rem] leading-none tracking-[-0.03em] text-ink transition-colors duration-300 ease-out group-hover/card:text-paper">
                     {item.title}
                   </h3>
-                  <p className="mt-2.5 text-[0.86rem] leading-relaxed text-muted transition-colors duration-300 ease-out group-hover/card:text-paper/75">
+                  <p className="mt-2.5 text-[0.88rem] leading-relaxed text-muted transition-colors duration-300 ease-out group-hover/card:text-paper/80">
                     {item.description}
                   </p>
                 </article>

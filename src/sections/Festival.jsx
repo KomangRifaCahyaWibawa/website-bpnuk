@@ -1,6 +1,7 @@
-import { memo, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import Button from '../components/Button'
 import Counter from '../components/Counter'
+import FestivalActions from '../components/FestivalActions'
 import Icon from '../components/Icon'
 import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
@@ -61,10 +62,10 @@ function Programme() {
               tabIndex={selected ? 0 : -1}
               onClick={() => setDay(key)}
               onKeyDown={handleKeyDown}
-              className={`flex-1 rounded-full px-4 py-2.5 text-[0.72rem] font-extrabold uppercase tracking-[0.12em] transition-colors ${
+              className={`flex-1 rounded-full px-4 py-2.5 text-[0.75rem] font-extrabold uppercase tracking-[0.1em] transition-colors ${
                 selected
                   ? 'bg-navy text-paper shadow-sm'
-                  : 'text-ink/55 hover:bg-paper hover:text-ink'
+                  : 'text-ink/70 hover:bg-paper hover:text-ink'
               }`}
             >
               {programme[key].short}
@@ -93,7 +94,7 @@ function Programme() {
                 key={`${item.time}-${item.title}`}
                 className="grid grid-cols-[3.25rem_1fr] items-baseline gap-3 border-b border-ink/10 py-3 last:border-b-0 sm:grid-cols-[4rem_1fr] sm:gap-4"
               >
-                <span className="font-mono text-[0.72rem] font-bold tracking-[0.04em] text-crimson">
+                <span className="font-mono text-[0.75rem] font-bold tracking-[0.04em] text-crimson">
                   {item.time}
                 </span>
                 <span className="text-[0.92rem] leading-snug text-ink/85">{item.title}</span>
@@ -110,6 +111,13 @@ function TicketWindow() {
   const [selectedId, setSelectedId] = useState('early')
   const [quantity, setQuantity] = useState(1)
   const [reserved, setReserved] = useState(false)
+  const successRef = useRef(null)
+
+  useEffect(() => {
+    if (!reserved) return undefined
+    const frame = requestAnimationFrame(() => successRef.current?.focus())
+    return () => cancelAnimationFrame(frame)
+  }, [reserved])
 
   const selected = tickets.find((ticket) => ticket.id === selectedId) ?? tickets[0]
   const unitPrice = Number(selected.price.replace(/[^0-9]/g, '')) || 0
@@ -142,17 +150,21 @@ function TicketWindow() {
             </div>
             <div className="flex items-start justify-between gap-4 border-b border-dashed border-paper/25 pb-4">
               <div>
-                <p className="eyebrow text-marigold">Sample ticket</p>
-                <p className="mt-2 font-display text-[1.75rem] leading-none tracking-[-0.04em]">
+                <p className="eyebrow text-marigold">Preview ticket</p>
+                <h3
+                  ref={successRef}
+                  tabIndex={-1}
+                  className="mt-2 font-display text-[1.75rem] leading-none tracking-[-0.04em]"
+                >
                   {festival.name}
-                </p>
+                </h3>
               </div>
-              <span className="rounded-full border border-crimson/60 bg-crimson/15 px-2.5 py-1 text-[0.54rem] font-extrabold uppercase tracking-[0.14em] text-marigold">
+              <span className="rounded-full border border-crimson/60 bg-crimson/15 px-2.5 py-1 text-[0.75rem] font-extrabold uppercase tracking-[0.1em] text-marigold">
                 Not valid
               </span>
             </div>
 
-            <p className="mt-4 text-[0.8rem] leading-relaxed text-paper/65">
+            <p className="mt-4 text-[0.8rem] leading-relaxed text-paper/75">
               Sat 12 – Sun 13 June · {festival.hours} · {festival.venue} ({festival.venueNote})
             </p>
 
@@ -171,18 +183,17 @@ function TicketWindow() {
               </div>
               <div>
                 <dt className="eyebrow text-paper/60">Reference</dt>
-                <dd className="mt-1 break-all font-mono text-[0.68rem] font-semibold">{reference}</dd>
+                <dd className="mt-1 break-all font-mono text-[0.75rem] font-semibold">{reference}</dd>
               </div>
             </dl>
 
-            <p className="mt-5 border-t border-paper/15 pt-4 text-[0.68rem] leading-relaxed text-paper/60">
-              A visual mock-up only. No payment was taken, no booking exists, and no data was sent
-              or stored. This ticket cannot be used for entry.
+            <p className="mt-5 border-t border-paper/15 pt-4 text-[0.75rem] leading-relaxed text-paper/70">
+              Preview only — no payment, booking or entry.
             </p>
           </div>
 
           <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[0.72rem] leading-relaxed text-muted">
+            <p className="text-[0.75rem] leading-relaxed text-muted">
               Preview complete — nothing was reserved.
             </p>
             <Button
@@ -217,18 +228,18 @@ function TicketWindow() {
                       value={ticket.id}
                       checked={checked}
                       onChange={() => chooseTicket(ticket.id)}
-                      className="absolute right-3.5 top-3.5 h-4 w-4 accent-[#B4182D]"
+                      className="absolute right-3.5 top-3.5 h-4 w-4 accent-crimson"
                     />
-                    <span className="pr-6 text-[0.58rem] font-extrabold uppercase tracking-[0.13em] text-ink/55">
+                    <span className="pr-6 text-[0.75rem] font-extrabold uppercase tracking-[0.1em] text-ink/75">
                       {ticket.name}
                     </span>
                     <span className="mt-2 flex items-baseline gap-2">
                       <span className="font-display text-[2rem] leading-none tracking-[-0.04em] text-ink">
                         {ticket.price}
                       </span>
-                      <span className="text-[0.62rem] font-semibold text-muted">{ticket.note}</span>
+                      <span className="text-[0.75rem] font-semibold text-muted">{ticket.note}</span>
                     </span>
-                    <span className="mt-2 text-[0.72rem] leading-snug text-muted">
+                    <span className="mt-2 text-[0.8rem] leading-snug text-muted">
                       {ticket.detail}
                     </span>
                   </label>
@@ -239,10 +250,10 @@ function TicketWindow() {
 
           <div className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-ink/12 bg-paper-bright p-3">
             <div>
-              <p className="text-[0.62rem] font-extrabold uppercase tracking-[0.13em] text-ink">
+              <p className="text-[0.75rem] font-extrabold uppercase tracking-[0.1em] text-ink">
                 Quantity
               </p>
-              <p className="mt-0.5 text-[0.66rem] text-muted">Up to 8 tickets per preview.</p>
+              <p className="mt-0.5 text-[0.75rem] text-muted">Up to 8 tickets per preview.</p>
             </div>
             <div className="flex items-center gap-1">
               <button
@@ -273,7 +284,7 @@ function TicketWindow() {
           </div>
 
           <div className="mt-4 flex items-baseline justify-between border-t border-ink/12 pt-4">
-            <span className="text-[0.7rem] font-extrabold uppercase tracking-[0.13em] text-muted">
+            <span className="text-[0.75rem] font-extrabold uppercase tracking-[0.1em] text-muted">
               Total
             </span>
             <span className="font-display text-[1.85rem] leading-none tracking-[-0.04em] text-ink">
@@ -289,9 +300,8 @@ function TicketWindow() {
             Reserve preview tickets
           </Button>
 
-          <p className="mt-3 text-center text-[0.68rem] leading-relaxed text-muted">
-            No payment, no real ticketing and no data collection. This is a front-end preview for
-            the WEB &apos;26 hackathon.
+          <p className="mt-3 text-center text-[0.75rem] leading-relaxed text-muted">
+            Preview only — nothing is charged or stored.
           </p>
         </>
       )}
@@ -332,8 +342,8 @@ function Festival({ onIntent = () => {} }) {
               className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-navy/85 to-transparent"
               aria-hidden="true"
             />
-            <p className="absolute bottom-8 left-4 max-w-sm text-[0.72rem] font-medium text-paper/70">
-              An original illustration — no real event photography
+            <p className="absolute bottom-8 left-4 max-w-sm text-[0.75rem] font-medium text-paper/75">
+              An original Rantau UK illustration.
             </p>
           </div>
         </Reveal>
@@ -356,7 +366,7 @@ function Festival({ onIntent = () => {} }) {
               <p className="eyebrow text-paper/60">Hours</p>
               <p className="mt-1 text-[0.9rem] font-semibold leading-snug">
                 {festival.hours}
-                <span className="mt-0.5 block text-[0.68rem] font-medium text-paper/60">
+                <span className="mt-0.5 block text-[0.75rem] font-medium text-paper/65">
                   {festival.timezone}
                 </span>
               </p>
@@ -368,7 +378,7 @@ function Festival({ onIntent = () => {} }) {
               <p className="eyebrow text-paper/60">Venue</p>
               <p className="mt-1 text-[0.9rem] font-semibold leading-snug">
                 {festival.venue}
-                <span className="mt-0.5 block text-[0.68rem] font-medium text-marigold">
+                <span className="mt-0.5 block text-[0.75rem] font-medium text-marigold">
                   ({festival.venueNote})
                 </span>
               </p>
@@ -378,10 +388,10 @@ function Festival({ onIntent = () => {} }) {
 
         <div className="mt-12 grid gap-8 lg:grid-cols-12 lg:gap-12">
           <Reveal className="lg:col-span-7">
-            <p className="text-pretty text-[1rem] leading-relaxed text-paper/68">
+            <p className="text-pretty text-[1rem] leading-relaxed text-paper/70">
               {festival.description}
             </p>
-            <ul className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.74rem] font-medium text-paper/60">
+            <ul className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.8rem] font-medium text-paper/65">
               {['All 13 states', 'Family friendly', 'Everyone welcome', 'Halal options'].map(
                 (tag) => (
                   <li key={tag} className="flex items-center gap-2">
@@ -400,11 +410,14 @@ function Festival({ onIntent = () => {} }) {
                 <Button href="#tickets" icon="ticket" className="w-full">
                   Get early-bird tickets
                 </Button>
+                <div className="mt-3">
+                  <FestivalActions />
+                </div>
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-paper/12 pt-4">
                   <a
                     href="#get-involved"
                     onClick={() => onIntent('volunteer')}
-                    className="group inline-flex items-center gap-1.5 text-[0.74rem] font-semibold text-paper/70 transition-colors hover:text-marigold"
+                    className="group inline-flex min-h-11 items-center gap-1.5 text-[0.8rem] font-semibold text-paper/75 transition-colors hover:text-marigold"
                   >
                     Volunteer at the festival
                     <Icon
@@ -417,7 +430,7 @@ function Festival({ onIntent = () => {} }) {
                   <a
                     href="#get-involved"
                     onClick={() => onIntent('stalls')}
-                    className="group inline-flex items-center gap-1.5 text-[0.74rem] font-semibold text-paper/70 transition-colors hover:text-marigold"
+                    className="group inline-flex min-h-11 items-center gap-1.5 text-[0.8rem] font-semibold text-paper/75 transition-colors hover:text-marigold"
                   >
                     Apply for a stall
                     <Icon
@@ -429,9 +442,6 @@ function Festival({ onIntent = () => {} }) {
                   </a>
                 </div>
               </div>
-              <p className="mt-4 text-[0.66rem] leading-relaxed text-paper/60">
-                Tickets and applications are previews. No payments or bookings are made.
-              </p>
             </div>
           </Reveal>
         </div>
@@ -442,24 +452,24 @@ function Festival({ onIntent = () => {} }) {
               <Reveal
                 key={stat.label}
                 delay={index * 0.05}
-                className={`px-2 py-6 sm:px-6 ${
+                className={`flex flex-col px-2 py-6 sm:px-6 ${
                   index % 2 === 1 ? 'border-l border-paper/12' : ''
                 } ${index > 1 ? 'border-t border-paper/12 lg:border-t-0' : ''} ${
                   index > 0 ? 'lg:border-l lg:border-paper/12' : ''
                 }`}
               >
-                <dd className="font-display text-[clamp(2.5rem,4.4vw,3.8rem)] leading-[0.88] tracking-[-0.05em] text-paper">
-                  <Counter value={stat.value} separator={stat.separator} />
-                </dd>
-                <dt className="mt-3 max-w-[9rem] text-[0.66rem] font-bold uppercase leading-snug tracking-[0.13em] text-paper/60">
+                <dt className="order-2 mt-3 max-w-[9rem] text-[0.75rem] font-bold uppercase leading-snug tracking-[0.1em] text-paper/65">
                   {stat.label}
                 </dt>
+                <dd className="order-1 font-display text-[clamp(2.5rem,4.4vw,3.8rem)] leading-[0.88] tracking-[-0.05em] text-paper">
+                  <Counter value={stat.value} separator={stat.separator} />
+                </dd>
               </Reveal>
             ))}
           </dl>
         </div>
-        <p className="mt-3 text-right text-[0.6rem] uppercase tracking-[0.12em] text-paper/55">
-          2026 figures · fictional
+        <p className="mt-3 text-right text-[0.75rem] uppercase tracking-[0.1em] text-paper/65">
+          2026 edition figures
         </p>
 
         <div className="mt-16">
@@ -503,11 +513,11 @@ function Festival({ onIntent = () => {} }) {
           <Reveal className="lg:col-span-4">
             <p className="eyebrow text-marigold">Programme</p>
             <h3 className="display-md mt-3 text-balance text-paper">Two days, one field.</h3>
-            <p className="mt-4 max-w-sm text-[0.92rem] leading-relaxed text-paper/55">
+            <p className="mt-4 max-w-sm text-[0.92rem] leading-relaxed text-paper/70">
               Saturday belongs to the food, the talks and the headline concert. Sunday slows down
               for families, a live cooking battle and a lantern walk to close.
             </p>
-            <p className="mt-5 flex items-center gap-2 text-[0.62rem] font-bold uppercase tracking-[0.13em] text-paper/55">
+            <p className="mt-5 flex items-center gap-2 text-[0.75rem] font-bold uppercase tracking-[0.1em] text-paper/65">
               <span className="h-1 w-1 rounded-full bg-crimson" aria-hidden="true" />
               All times {festival.timezone}
             </p>
@@ -523,15 +533,15 @@ function Festival({ onIntent = () => {} }) {
             <h3 className="display-md mt-3 text-balance text-paper">
               Riverside Fields<span className="text-crimson">,</span> London
             </h3>
-            <p className="mt-4 max-w-sm text-[0.92rem] leading-relaxed text-paper/55">
-              A made-up London field, illustrated for this fictional venue. There is no real
-              address and no map to follow — because Riverside Fields does not exist.
+            <p className="mt-4 max-w-sm text-[0.92rem] leading-relaxed text-paper/70">
+              A riverside field in London, illustrated for this edition. The plan is a guide to
+              the site, not a scale map.
             </p>
             <div className="mt-5 flex items-center gap-3 rounded-xl border border-paper/12 bg-paper/[0.04] px-4 py-3">
               <Icon name="map" size={18} className="shrink-0 text-marigold" />
-              <p className="text-[0.72rem] leading-relaxed text-paper/55">
+              <p className="text-[0.75rem] leading-relaxed text-paper/70">
                 {festival.venue}
-                <span className="block text-paper/55">(fictional venue · not a real place)</span>
+                <span className="block text-paper/65">Open-air site · London</span>
               </p>
             </div>
           </Reveal>
@@ -547,7 +557,7 @@ function Festival({ onIntent = () => {} }) {
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-paper/15 pt-3">
               <span className="eyebrow text-marigold">Tickets</span>
               <span className="hidden h-px flex-1 bg-paper/15 sm:block" aria-hidden="true" />
-              <span className="eyebrow text-paper/60">No payment · no booking</span>
+              <span className="eyebrow text-paper/65">Preview ticket window</span>
             </div>
           </Reveal>
 
@@ -556,9 +566,9 @@ function Festival({ onIntent = () => {} }) {
               <h3 className="display-md text-balance text-paper">
                 Passes for the 27th edition.
               </h3>
-              <p className="mt-4 max-w-md text-[0.92rem] leading-relaxed text-paper/55">
+              <p className="mt-4 max-w-md text-[0.92rem] leading-relaxed text-paper/70">
                 Early-bird pricing runs until 31 March 2027. Try the preview ticket window to see
-                how a booking would work — nothing is charged, stored or reserved.
+                how a booking would work.
               </p>
               <ul className="mt-6 space-y-3">
                 {[
@@ -574,10 +584,6 @@ function Festival({ onIntent = () => {} }) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-6 rounded-xl border border-paper/12 bg-paper/[0.04] p-4 text-[0.7rem] leading-relaxed text-paper/60">
-                Prices are fictional. This site does not connect to any ticketing service, payment
-                provider or booking system.
-              </p>
             </Reveal>
 
             <Reveal delay={0.08} className="lg:col-span-7">

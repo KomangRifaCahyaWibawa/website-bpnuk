@@ -1,27 +1,39 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { WauMark } from './Logo'
 
 const SESSION_KEY = 'rantau-uk-intro-seen'
-const HOLD_MS = 1500
-const EXIT_MS = 420
+const HOLD_MS = 850
+const EXIT_MS = 380
 
-function initialStatus() {
-  if (typeof window === 'undefined') return 'done'
+export function shouldShowIntro() {
+  if (typeof window === 'undefined') return false
 
   // Never make reduced-motion visitors wait through an entrance animation.
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 'done'
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
 
   try {
-    if (window.sessionStorage.getItem(SESSION_KEY)) return 'done'
+    if (window.sessionStorage.getItem(SESSION_KEY)) return false
   } catch {
     // Storage can be blocked; showing the intro is still harmless.
   }
 
-  return 'show'
+  return true
 }
 
-export default function IntroLoader() {
-  const [status, setStatus] = useState(initialStatus)
+export default function IntroLoader({ onComplete = () => {} }) {
+  const [status, setStatus] = useState(() => (shouldShowIntro() ? 'show' : 'done'))
+  const onCompleteRef = useRef(onComplete)
+  const completedRef = useRef(false)
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete
+  }, [onComplete])
+
+  useEffect(() => {
+    if (status !== 'done' || completedRef.current) return
+    completedRef.current = true
+    onCompleteRef.current()
+  }, [status])
 
   // Remember the visit as soon as the intro is shown (once per tab session).
   useEffect(() => {
@@ -61,7 +73,7 @@ export default function IntroLoader() {
 
   return (
     <div
-      className={`fixed inset-0 z-[200] flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-navy text-paper transition-[opacity,transform] duration-[420ms] ease-out ${
+      className={`fixed inset-0 z-[200] flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-navy text-paper transition-[opacity,transform] duration-[380ms] ease-out ${
         status === 'exit' ? 'pointer-events-none scale-[1.012] opacity-0' : 'opacity-100'
       }`}
     >
@@ -92,12 +104,12 @@ export default function IntroLoader() {
           <span className="font-display text-[2.65rem] font-semibold leading-none tracking-[-0.045em] sm:text-[3.1rem]">
             Rantau
           </span>
-          <span className="rounded-[0.3rem] bg-marigold px-2 py-1 text-[0.66rem] font-extrabold uppercase tracking-[0.18em] text-navy">
+          <span className="rounded-[0.3rem] bg-marigold px-2 py-1 text-[0.7rem] font-extrabold uppercase tracking-[0.18em] text-navy">
             UK
           </span>
         </div>
 
-        <p className="intro-word mt-4 font-mono text-[0.58rem] uppercase tracking-[0.24em] text-paper/50">
+        <p className="intro-word mt-4 font-mono text-[0.75rem] uppercase tracking-[0.22em] text-paper/60">
           Malaysian diaspora network
         </p>
 

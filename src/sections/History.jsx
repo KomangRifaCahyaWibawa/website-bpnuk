@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'motion/react'
+import HistoryArtifact, { HistoryQuote } from '../components/HistoryArtifact'
 import HistoryFlightPath from '../components/HistoryFlightPath'
 import Icon from '../components/Icon'
 import Reveal from '../components/Reveal'
@@ -19,15 +20,15 @@ function MilestoneContent({ item, index }) {
           {item.year}
         </span>
         <span className="mb-1 hidden h-px flex-1 bg-paper/15 sm:block" aria-hidden="true" />
-        <span className="mb-1.5 shrink-0 text-right font-mono text-[0.58rem] font-medium uppercase leading-tight tracking-[0.14em] text-paper/60">
+        <span className="mb-1.5 shrink-0 text-right font-mono text-[0.75rem] font-medium uppercase leading-tight tracking-[0.12em] text-paper/70">
           {item.note}
         </span>
       </div>
       <h3 className="display-md mt-5 text-balance text-paper">{item.title}</h3>
-      <p className="mt-3 max-w-xl text-pretty text-[0.95rem] leading-relaxed text-paper/60">
+      <p className="mt-3 max-w-xl text-pretty text-[0.95rem] leading-relaxed text-paper/70">
         {item.description}
       </p>
-      <p className="mt-5 flex items-center gap-2 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-paper/55">
+      <p className="mt-5 flex items-center gap-2 text-[0.75rem] font-bold uppercase tracking-[0.14em] text-paper/70">
         <span className="h-1 w-1 rounded-full bg-crimson" aria-hidden="true" />
         Chapter {String(index + 1).padStart(2, '0')} / {String(historyMilestones.length).padStart(2, '0')}
       </p>
@@ -232,7 +233,7 @@ function ChapterCarousel({ item, chapterIndex }) {
       role="region"
       aria-roledescription="carousel"
       aria-label={`${item.year} — ${item.title}`}
-      className="touch-pan-y select-none"
+      className="w-full min-w-0 touch-pan-y select-none"
       onPointerDown={beginGesture}
       onPointerMove={moveGesture}
       onPointerUp={endGesture}
@@ -242,7 +243,7 @@ function ChapterCarousel({ item, chapterIndex }) {
       onFocus={handleFocus}
       onBlur={handleBlur}
     >
-      <div className="relative aspect-[4/3] w-full overflow-hidden">
+      <div className="relative min-h-[15rem] w-full overflow-hidden">
         <div className="flex h-full w-full will-change-transform" style={trackStyle}>
           {slides.map((slide, slideIndex) => (
             <div
@@ -251,69 +252,41 @@ function ChapterCarousel({ item, chapterIndex }) {
               aria-roledescription="slide"
               aria-label={`${slideIndex + 1} of ${total}`}
               aria-hidden={slideIndex === activeIndex ? undefined : true}
-              className="h-full w-full shrink-0 basis-full"
+              className="flex w-full shrink-0 basis-full flex-col self-stretch"
             >
-              {slide.type === 'image' ? (
-                <img
-                  src={slide.src}
-                  alt={slide.alt ?? ''}
-                  className="h-full w-full object-cover"
-                  loading="lazy"
-                  decoding="async"
-                  draggable={false}
-                />
-              ) : (
-                <HistoryArt
-                  variant={slide.art ?? 'kitchen'}
-                  focus={slide.focus ?? 'full'}
-                  alt={slide.alt ?? ''}
-                />
-              )}
+              <div className="min-h-0 flex-1">
+                {slide.type === 'image' ? (
+                  <img
+                    src={slide.src}
+                    alt={slide.alt ?? ''}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                  />
+                ) : slide.type === 'artifact' ? (
+                  <HistoryArtifact slide={slide} />
+                ) : slide.type === 'quote' ? (
+                  <HistoryQuote slide={slide} />
+                ) : (
+                  <HistoryArt variant={slide.art ?? 'kitchen'} alt={slide.alt ?? ''} />
+                )}
+              </div>
             </div>
           ))}
         </div>
 
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-navy/75 to-transparent"
-          aria-hidden="true"
-        />
-
-        <span className="absolute left-3 top-3 z-20 rounded-full bg-navy/85 px-2.5 py-1 text-[0.56rem] font-extrabold uppercase tracking-[0.16em] text-paper/80 backdrop-blur-sm">
-          {item.year}
-        </span>
-
-        {total > 1 ? (
-          <>
-            <button
-              type="button"
-              onClick={goPrev}
-              aria-label="Previous slide"
-              className="absolute left-2 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-paper/20 bg-navy/65 text-paper/85 backdrop-blur-sm transition-colors before:absolute before:-inset-1 before:rounded-full before:content-[''] hover:bg-navy hover:text-marigold focus-visible:text-marigold sm:left-3"
-            >
-              <Icon name="chevronLeft" size={16} strokeWidth={2.2} />
-            </button>
-            <button
-              type="button"
-              onClick={goNext}
-              aria-label="Next slide"
-              className="absolute right-2 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-paper/20 bg-navy/65 text-paper/85 backdrop-blur-sm transition-colors before:absolute before:-inset-1 before:rounded-full before:content-[''] hover:bg-navy hover:text-marigold focus-visible:text-marigold sm:right-3"
-            >
-              <Icon name="chevronRight" size={16} strokeWidth={2.2} />
-            </button>
-          </>
+        {activeSlide?.type !== 'artifact' && activeSlide?.type !== 'quote' ? (
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-navy/75 to-transparent"
+            aria-hidden="true"
+          />
         ) : null}
 
-        {!reduce && total > 1 ? (
-          <button
-            type="button"
-            onClick={togglePlaying}
-            aria-label={
-              playing ? 'Pause automatic slide rotation' : 'Play automatic slide rotation'
-            }
-            className="absolute right-2 top-2 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-paper/20 bg-navy/65 text-paper/80 backdrop-blur-sm transition-colors before:absolute before:-inset-1.5 before:rounded-full before:content-[''] hover:text-marigold sm:right-3 sm:top-3"
-          >
-            <Icon name={playing ? 'pause' : 'play'} size={13} strokeWidth={2.1} />
-          </button>
+        {activeSlide?.type !== 'artifact' && activeSlide?.type !== 'quote' ? (
+          <span className="absolute left-3 top-3 z-20 rounded-full bg-navy/85 px-2.5 py-1 text-[0.75rem] font-extrabold uppercase tracking-[0.14em] text-paper/85 backdrop-blur-sm">
+            {item.year}
+          </span>
         ) : null}
 
         <span
@@ -324,49 +297,93 @@ function ChapterCarousel({ item, chapterIndex }) {
         </span>
       </div>
 
-      <div className="flex flex-col items-center gap-1 border-t border-paper/10 bg-navy/55 px-3 py-2.5 sm:flex-row sm:justify-between sm:gap-4">
-        <p className="order-2 min-w-0 text-center text-[0.62rem] leading-snug text-paper/60 sm:order-1 sm:flex-1 sm:truncate sm:text-left">
+      <div className="flex flex-col gap-2 border-t border-paper/10 bg-navy/55 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <p className="order-2 min-w-0 text-center text-[0.75rem] leading-snug text-paper/65 sm:order-1 sm:flex-1 sm:truncate sm:text-left">
           {activeSlide?.caption ?? item.note}
         </p>
 
         {total > 1 ? (
-          <div
-            role="group"
-            aria-label="Choose a slide"
-            className="order-1 flex items-center gap-0.5 sm:order-2"
-          >
-            {slides.map((slide, dotIndex) => {
-              const selected = dotIndex === activeIndex
-              return (
-                <button
-                  key={`${item.year}-dot-${dotIndex}`}
-                  ref={(node) => {
-                    dotRefs.current[dotIndex] = node
-                  }}
-                  type="button"
-                  onClick={() => goTo(dotIndex)}
-                  onKeyDown={(event) => handleDotKeyDown(event, dotIndex)}
-                  tabIndex={selected ? 0 : -1}
-                  aria-label={`Show slide ${dotIndex + 1} of ${total}${
-                    slide.caption ? `: ${slide.caption}` : ''
-                  }`}
-                  aria-current={selected ? 'true' : undefined}
-                  className="group/dot flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-paper/10 focus-visible:outline-offset-0 sm:h-8 sm:w-8"
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${
-                      selected
-                        ? 'w-5 bg-marigold'
-                        : 'w-1.5 bg-paper/35 group-hover/dot:bg-paper/65'
+          <div className="order-1 flex items-center justify-between gap-1 sm:order-2 sm:justify-end">
+            <button
+              type="button"
+              onClick={goPrev}
+              aria-label="Previous slide"
+              className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-paper/15 text-paper/80 transition-colors before:absolute before:-inset-0.5 before:rounded-full before:content-[''] hover:border-marigold/60 hover:text-marigold sm:h-9 sm:w-9"
+            >
+              <Icon name="chevronLeft" size={15} strokeWidth={2.2} />
+            </button>
+
+            <span
+              className="min-w-10 text-center font-mono text-[0.75rem] font-semibold text-paper/70 sm:hidden"
+              aria-hidden="true"
+            >
+              {activeIndex + 1} / {total}
+            </span>
+
+            <div
+              role="group"
+              aria-label="Choose a slide"
+              className="hidden items-center gap-0.5 sm:flex"
+            >
+              {slides.map((slide, dotIndex) => {
+                const selected = dotIndex === activeIndex
+                return (
+                  <button
+                    key={`${item.year}-dot-${dotIndex}`}
+                    ref={(node) => {
+                      dotRefs.current[dotIndex] = node
+                    }}
+                    type="button"
+                    onClick={() => goTo(dotIndex)}
+                    onKeyDown={(event) => handleDotKeyDown(event, dotIndex)}
+                    tabIndex={selected ? 0 : -1}
+                    aria-label={`Show slide ${dotIndex + 1} of ${total}${
+                      slide.caption ? `: ${slide.caption}` : ''
                     }`}
-                  />
-                </button>
-              )
-            })}
+                    aria-current={selected ? 'true' : undefined}
+                    className="group/dot flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-paper/10 focus-visible:outline-offset-0"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${
+                        selected
+                          ? 'w-5 bg-marigold'
+                          : 'w-1.5 bg-paper/35 group-hover/dot:bg-paper/65'
+                      }`}
+                    />
+                  </button>
+                )
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={goNext}
+              aria-label="Next slide"
+              className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-paper/15 text-paper/80 transition-colors before:absolute before:-inset-0.5 before:rounded-full before:content-[''] hover:border-marigold/60 hover:text-marigold sm:h-9 sm:w-9"
+            >
+              <Icon name="chevronRight" size={15} strokeWidth={2.2} />
+            </button>
+
+            {!reduce ? (
+              <button
+                type="button"
+                onClick={togglePlaying}
+                aria-label={
+                  playing ? 'Pause automatic slide rotation' : 'Play automatic slide rotation'
+                }
+                className="relative ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-paper/15 text-paper/75 transition-colors before:absolute before:-inset-1 before:rounded-full before:content-[''] hover:border-marigold/60 hover:text-marigold sm:h-9 sm:w-9"
+              >
+                <Icon name={playing ? 'pause' : 'play'} size={13} strokeWidth={2.1} />
+              </button>
+            ) : null}
           </div>
         ) : null}
       </div>
+
+      <p className="sr-only" aria-live="polite">
+        Slide {activeIndex + 1} of {total}
+      </p>
     </div>
   )
 }
@@ -374,6 +391,22 @@ function ChapterCarousel({ item, chapterIndex }) {
 export default function History() {
   const sectionRef = useRef(null)
   const artRefs = useRef([])
+  const milestoneRefs = useRef([])
+  const [activeYear, setActiveYear] = useState(null)
+
+  const jumpToMilestone = (index) => {
+    const target = milestoneRefs.current[index]
+    if (!target) return
+
+    setActiveYear(historyMilestones[index].year)
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+
+    const heading = target.querySelector('h3')
+    if (!heading) return
+    heading.setAttribute('tabindex', '-1')
+    requestAnimationFrame(() => heading.focus({ preventScroll: true }))
+  }
 
   return (
     <section
@@ -416,13 +449,40 @@ export default function History() {
           description="Eight moments that turned six students and one email thread into a home for thousands of Malaysians across Britain."
         />
 
-        <ol className="relative mt-14 border-l border-paper/12 pl-6 sm:pl-8 lg:mt-16 lg:border-l-0 lg:pl-0">
+        <Reveal>
+          <nav
+            aria-label="Jump to a history year"
+            className="mt-8 flex items-center gap-2 overflow-x-auto pb-2"
+          >
+            <span className="eyebrow shrink-0 pr-1 text-paper/60">Jump to</span>
+            {historyMilestones.map((item, index) => (
+              <button
+                key={item.year}
+                type="button"
+                onClick={() => jumpToMilestone(index)}
+                aria-current={activeYear === item.year ? 'true' : undefined}
+                className={`min-h-11 shrink-0 rounded-full border px-3.5 py-2 font-mono text-[0.8rem] font-bold tracking-[0.08em] transition-colors ${
+                  activeYear === item.year
+                    ? 'border-marigold bg-marigold text-navy'
+                    : 'border-paper/20 text-paper/70 hover:border-marigold/60 hover:text-marigold'
+                }`}
+              >
+                {item.year}
+              </button>
+            ))}
+          </nav>
+        </Reveal>
+
+        <ol className="relative mt-10 border-l border-paper/12 pl-6 sm:pl-8 lg:mt-12 lg:border-l-0 lg:pl-0">
           {historyMilestones.map((item, index) => {
             const artLeft = index % 2 === 0
             return (
               <li
                 key={item.year}
-                className="relative border-t border-paper/12 py-10 first:border-t-0 first:pt-0 sm:py-12 lg:py-16 lg:first:pt-4"
+                ref={(node) => {
+                  milestoneRefs.current[index] = node
+                }}
+                className="relative scroll-mt-28 border-t border-paper/12 py-8 first:border-t-0 first:pt-0 sm:py-10 lg:py-12 lg:first:pt-4"
               >
                 <span
                   className="absolute -left-[1.68rem] top-[3.05rem] h-2.5 w-2.5 rounded-full bg-marigold ring-4 ring-navy sm:-left-[2.18rem] lg:hidden"
@@ -431,7 +491,7 @@ export default function History() {
 
                 <div className="grid gap-7 lg:grid-cols-12 lg:items-center lg:gap-12">
                   <Reveal
-                    className={`order-1 lg:col-span-6 ${
+                    className={`order-1 min-w-0 lg:col-span-6 ${
                       artLeft ? 'lg:order-2 lg:col-start-7' : 'lg:order-1 lg:col-start-1'
                     }`}
                   >
@@ -441,7 +501,7 @@ export default function History() {
                   <Reveal
                     delay={0.08}
                     y={30}
-                    className={`order-2 lg:col-span-5 ${
+                    className={`order-2 min-w-0 lg:col-span-5 ${
                       artLeft ? 'lg:order-1 lg:col-start-1' : 'lg:order-2 lg:col-start-8'
                     }`}
                   >

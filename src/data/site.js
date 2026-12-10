@@ -31,13 +31,41 @@ export const aboutStats = [
 ]
 
 export const chapters = [
-  'London & South East',
-  'Midlands',
-  'North West',
-  'Yorkshire & North East',
-  'Scotland',
-  'Wales',
-  'South West',
+  {
+    name: 'London & South East',
+    city: 'London',
+    committeeIds: ['haris', 'arvin'],
+  },
+  {
+    name: 'Midlands',
+    city: 'Birmingham',
+    committeeIds: ['mei-ling'],
+  },
+  {
+    name: 'North West',
+    city: 'Manchester',
+    committeeIds: ['kavitha'],
+  },
+  {
+    name: 'Yorkshire & North East',
+    city: 'Leeds',
+    committeeIds: ['siti-hajar'],
+  },
+  {
+    name: 'Scotland',
+    city: 'Glasgow',
+    committeeIds: ['adam'],
+  },
+  {
+    name: 'Wales',
+    city: 'Cardiff',
+    committeeIds: ['daniel'],
+  },
+  {
+    name: 'South West',
+    city: 'Bristol',
+    committeeIds: ['jessica'],
+  },
 ]
 
 export const commitments = [
@@ -81,9 +109,9 @@ export const values = [
 export const contact = {
   emails: ['hello@rantau-uk.example', 'festival@rantau-uk.example'],
   phone: '+44 20 0000 0000',
-  phoneNote: 'sample number',
-  address: '[Sample] 12 Example Street, London WC1A 0AA',
-  note: 'All contact details, people and venues on this website are fictional.',
+  phoneNote: 'Mon–Fri, 10:00–18:00',
+  address: '12 Rantau Walk, London WC1A 0AA',
+  note: 'We are all volunteers, so a reply may take a day or two.',
 }
 
 export const socials = [
@@ -98,12 +126,40 @@ export const testimonials = [
     quote:
       'I landed in Leeds knowing nobody. Within a week my buddy had shown me the halal butcher and the best mamak in town.',
     name: 'Aina, 19',
-    detail: 'First-year student, Leeds (fictional)',
+    detail: 'First-year student, Leeds',
   },
   {
     quote:
       'Festival Rantau is the one weekend a year my kids hear Bahasa all day. It feels like balik kampung.',
     name: 'Ravi, 42',
-    detail: 'Parent, Manchester (fictional)',
+    detail: 'Parent, Manchester',
+  },
+]
+
+export const faqs = [
+  {
+    question: 'Is membership really free?',
+    answer:
+      'Yes. There is no membership fee and no minimum commitment. The network is run by volunteers, and the festival is the only part that sells tickets.',
+  },
+  {
+    question: 'Who can join?',
+    answer:
+      'Anyone with a connection to Malaysia: students, families, professionals, Malaysians abroad and friends of Malaysia. You do not need to be Malaysian to belong.',
+  },
+  {
+    question: 'What if there is no chapter near me?',
+    answer:
+      'The seven chapters cover London and the South East, the Midlands, the North West, Yorkshire and the North East, Scotland, Wales and the South West. If you are outside those areas, join anyway and we will connect you to the nearest chapter or help you start one.',
+  },
+  {
+    question: 'What happens after I send this form?',
+    answer:
+      'In the real network, a volunteer would reply within a few days with the next steps. This website is a front-end preview, so nothing is sent or stored.',
+  },
+  {
+    question: 'Can I volunteer without becoming a member?',
+    answer:
+      'Yes. You can help at the festival, join the Arrival Buddy scheme or train for the welfare helpline rota. Tell us which one interests you in the form.',
   },
 ]

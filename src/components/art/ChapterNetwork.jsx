@@ -8,8 +8,9 @@ const nodes = [
   { x: 62, y: 208 },
 ]
 
-export default function ChapterNetwork({ className = '' }) {
+export default function ChapterNetwork({ className = '', activeIndex = null }) {
   const hub = { x: 262, y: 180 }
+  const hasActive = Number.isInteger(activeIndex)
   return (
     <svg
       viewBox="0 0 520 360"
@@ -39,24 +40,46 @@ export default function ChapterNetwork({ className = '' }) {
         <path d="M262 166 272 180 268 192 262 197 256 192 252 180Z" fill="#F5C400" />
         <circle cx="262" cy="180" r="2.4" fill="#B4182D" />
       </g>
-      {nodes.map((node, index) => (
-        <g key={`${node.x}-${node.y}`}>
-          <circle cx={node.x} cy={node.y} r="21" fill="#F6F1E6" stroke="#0B1033" strokeWidth="1.8" />
-          <text
-            x={node.x}
-            y={node.y + 3.6}
-            textAnchor="middle"
-            fill="#0B1033"
-            fontFamily="Manrope, sans-serif"
-            fontSize="9"
-            fontWeight="800"
-            letterSpacing="0.5"
+      {nodes.map((node, index) => {
+        const active = index === activeIndex
+        return (
+          <g
+            key={`${node.x}-${node.y}`}
+            opacity={hasActive && !active ? 0.45 : 1}
+            style={{ transition: 'opacity 300ms ease' }}
           >
-            0{index + 1}
-          </text>
-          <circle cx={node.x} cy={node.y} r="27" stroke="#0B1033" strokeWidth="1" opacity="0.15" />
-        </g>
-      ))}
+            <circle
+              cx={node.x}
+              cy={node.y}
+              r={active ? 24 : 21}
+              fill={active ? '#F5C400' : '#F6F1E6'}
+              stroke="#0B1033"
+              strokeWidth={active ? 2.4 : 1.8}
+            />
+            <text
+              x={node.x}
+              y={node.y + 3.6}
+              textAnchor="middle"
+              fill="#0B1033"
+              fontFamily="Manrope, sans-serif"
+              fontSize="9"
+              fontWeight="800"
+              letterSpacing="0.5"
+            >
+              0{index + 1}
+            </text>
+            <circle
+              cx={node.x}
+              cy={node.y}
+              r={active ? 31 : 27}
+              stroke={active ? '#B4182D' : '#0B1033'}
+              strokeWidth={active ? 1.6 : 1}
+              strokeDasharray={active ? '4 5' : undefined}
+              opacity={active ? 0.8 : 0.15}
+            />
+          </g>
+        )
+      })}
       <g fill="#B4182D">
         <circle cx="202" cy="126" r="2.4" />
         <circle cx="348" cy="144" r="2.4" />

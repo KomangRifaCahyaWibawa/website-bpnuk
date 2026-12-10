@@ -46,7 +46,7 @@ export default function Logo({
         >
           Rantau
         </span>
-        <span className="rounded-[0.25rem] bg-marigold px-1.5 py-0.5 text-[0.6rem] font-extrabold uppercase tracking-[0.16em] text-navy">
+        <span className="rounded-[0.25rem] bg-marigold px-1.5 py-0.5 text-[0.75rem] font-extrabold uppercase tracking-[0.12em] text-navy">
           UK
         </span>
       </span>

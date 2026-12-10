@@ -9,21 +9,78 @@
       name="description"
       content="Rantau UK is a fictional Malaysian diaspora network connecting, supporting and celebrating Malaysians across the UK. Demo content created for the WEB '26 hackathon."
     />
+    <link rel="canonical" href="https://rantau-uk.example/" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Rantau UK" />
     <meta property="og:title" content="Rantau UK — Far from home, close at heart." />
     <meta
       property="og:description"
       content="A fictional Malaysian diaspora network in the UK. Demo content created for the WEB '26 hackathon."
     />
     <meta property="og:locale" content="en_GB" />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Rantau UK wordmark on a navy field with a marigold wau kite motif."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Rantau UK — Far from home, close at heart." />
+    <meta
+      name="twitter:description"
+      content="A fictional Malaysian diaspora network in the UK. Demo content created for the WEB '26 hackathon."
+    />
+    <meta name="twitter:image" content="/og-image.png" />
     <meta name="robots" content="index, follow" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Manrope:wght@300..800&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      href="/fonts/fraunces-latin-full-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
+    <link
+      rel="preload"
+      href="/fonts/manrope-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "name": "Rantau UK",
+            "alternateName": "Malaysian Diaspora Network UK",
+            "description": "A volunteer-run Malaysian diaspora network connecting, supporting and celebrating Malaysians across the UK.",
+            "foundingDate": "1998",
+            "areaServed": "United Kingdom"
+          },
+          {
+            "@type": "Event",
+            "name": "Festival Rantau 2027",
+            "startDate": "2027-06-12T11:00:00+01:00",
+            "endDate": "2027-06-13T21:00:00+01:00",
+            "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+            "eventStatus": "https://schema.org/EventScheduled",
+            "description": "A two-day Malaysian food, music and community festival in London. Fictional event created for the WEB '26 hackathon.",
+            "location": {
+              "@type": "Place",
+              "name": "Riverside Fields",
+              "address": {
+                "@type": "PostalAddress",
+                "addressLocality": "London",
+                "addressCountry": "GB"
+              }
+            }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -25,16 +25,16 @@ function MemberCard({ member, onOpen }) {
         />
       </span>
       <span className="flex flex-1 flex-col p-4">
-        <span className="text-[0.57rem] font-extrabold uppercase leading-snug tracking-[0.13em] text-crimson">
+        <span className="text-[0.75rem] font-extrabold uppercase leading-snug tracking-[0.11em] text-crimson">
           {member.role}
         </span>
         <span className="mt-1.5 font-display text-[1.3rem] leading-[1.05] tracking-[-0.03em] text-ink">
           {member.name}
         </span>
-        <span className="mt-1.5 text-[0.7rem] leading-relaxed text-muted">
+        <span className="mt-1.5 text-[0.8rem] leading-relaxed text-muted">
           {member.from} → {member.based}
         </span>
-        <span className="mt-auto flex items-center gap-1.5 pt-4 text-[0.58rem] font-extrabold uppercase tracking-[0.13em] text-ink/65 transition-colors group-hover:text-crimson">
+        <span className="mt-auto flex items-center gap-1.5 pt-4 text-[0.75rem] font-extrabold uppercase tracking-[0.1em] text-ink/65 transition-colors group-hover:text-crimson">
           Read profile
           <Icon name="arrowUpRight" size={12} strokeWidth={2.2} />
         </span>
@@ -106,12 +106,12 @@ export default function Committee() {
           <div className="grid overflow-hidden rounded-[1.75rem] border border-ink/12 bg-paper-bright shadow-[0_30px_70px_-50px_rgba(11,16,51,0.45)] sm:grid-cols-12">
             <div className="relative min-h-[20rem] overflow-hidden sm:col-span-5 sm:min-h-[26rem] lg:min-h-[30rem]">
               <Portrait person={featured} className="absolute inset-0 h-full w-full" />
-              <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-marigold px-3 py-1.5 text-[0.58rem] font-extrabold uppercase tracking-[0.14em] text-navy">
+              <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-marigold px-3 py-1.5 text-[0.75rem] font-extrabold uppercase tracking-[0.12em] text-navy">
                 <span className="h-1.5 w-1.5 rounded-full bg-crimson" aria-hidden="true" />
                 Featured · {featured.role}
               </div>
               <div className="absolute inset-x-4 bottom-4 rounded-xl bg-navy/85 px-4 py-3 text-paper backdrop-blur-sm">
-                <p className="text-[0.56rem] font-extrabold uppercase tracking-[0.16em] text-marigold">
+                <p className="text-[0.75rem] font-extrabold uppercase leading-snug tracking-[0.12em] text-marigold">
                   Every one of us was new here once
                 </p>
               </div>
@@ -145,8 +145,8 @@ export default function Committee() {
                 >
                   Read full profile
                 </Button>
-                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-muted">
-                  Fictional member · original portrait
+                <p className="text-[0.75rem] font-semibold uppercase tracking-[0.1em] text-muted">
+                  Original portrait
                 </p>
               </div>
             </div>
@@ -167,7 +167,7 @@ export default function Committee() {
                 <p className="mt-3 font-display text-[1.65rem] leading-[1.05] tracking-[-0.03em]">
                   Could this be you?
                 </p>
-                <p className="mt-3 text-[0.84rem] leading-relaxed text-paper/60">
+                <p className="mt-3 text-[0.88rem] leading-relaxed text-paper/70">
                   Every role is elected by member associations and every role is unpaid. The next
                   term begins in 2027.
                 </p>
@@ -180,7 +180,7 @@ export default function Committee() {
           </Reveal>
         </div>
 
-        <p className="mt-6 flex items-start gap-2 text-[0.68rem] leading-relaxed text-muted">
+        <p className="mt-6 flex items-start gap-2 text-[0.8rem] leading-relaxed text-muted">
           <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-crimson" aria-hidden="true" />
           All committee members are fictional. Portraits are original illustrations created for
           this fictional committee — no real people are depicted.
@@ -245,9 +245,8 @@ export default function Committee() {
                   </p>
                 </blockquote>
 
-                <p className="mt-5 text-[0.65rem] leading-relaxed text-muted">
-                  Fictional committee member created for the WEB &apos;26 hackathon. This portrait
-                  is an original illustration.
+                <p className="mt-5 text-[0.75rem] leading-relaxed text-muted">
+                  Fictional committee member. This portrait is an original illustration.
                 </p>
               </div>
             </div>
