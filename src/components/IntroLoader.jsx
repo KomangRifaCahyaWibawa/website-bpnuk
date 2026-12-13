@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { lockScroll, unlockScroll } from '../lib/scrollLock'
 import { WauMark } from './Logo'
 
 const SESSION_KEY = 'rantau-uk-intro-seen'
@@ -53,11 +54,8 @@ export default function IntroLoader({ onComplete = () => {} }) {
   // Lock page scrolling only while the splash is actually covering the page.
   useEffect(() => {
     if (status !== 'show') return undefined
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = previous
-    }
+    lockScroll()
+    return () => unlockScroll()
   }, [status])
 
   useEffect(() => {
@@ -74,13 +72,32 @@ export default function IntroLoader({ onComplete = () => {} }) {
     return undefined
   }, [status])
 
+  // Absolute safety net: even if timers are delayed by a busy main thread or
+  // the exit transition never reports back, the overlay always lifts.
+  useEffect(() => {
+    const timer = window.setTimeout(
+      () => setStatus('done'),
+      HOLD_MS + EXIT_MS + 900,
+    )
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  const handleAnimationEnd = (event) => {
+    // Ignore the child logo/word/line animations; only the overlay's own
+    // dismiss animation should remove it from the DOM.
+    if (event.target !== event.currentTarget) return
+    setStatus('done')
+  }
+
   if (status === 'done') return null
 
   return (
     <div
-      className={`fixed inset-0 z-[200] flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-navy text-paper transition-[opacity,transform] duration-300 ease-out ${
-        status === 'exit' ? 'pointer-events-none scale-[1.012] opacity-0' : 'opacity-100'
+      className={`intro-overlay fixed inset-0 z-[200] flex h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-navy text-paper ${
+        status === 'exit' ? 'pointer-events-none' : ''
       }`}
+      aria-hidden={status === 'exit' ? 'true' : undefined}
+      onAnimationEnd={handleAnimationEnd}
     >
       <p className="sr-only" role="status" aria-live="polite">
         Loading Rantau UK

@@ -21,6 +21,12 @@ const SECTION_ORDER = [
   'contact',
 ]
 
+// Every section is mounted shortly after first paint, even while it is still
+// outside the viewport. This keeps the page complete for readers who jump
+// around, for print/full-page capture, and for browsers where the viewport
+// observer is late — without putting any of that work on the critical path.
+const PROGRESSIVE_ORDER = [...SECTION_ORDER, 'footer']
+
 function normalizedId(hash) {
   return String(hash ?? '').replace(/^#/, '')
 }
@@ -33,6 +39,43 @@ function dispatchReveal(sectionName) {
   window.dispatchEvent(
     new CustomEvent('rantau:reveal-section', { detail: sectionName }),
   )
+}
+
+/**
+ * Mount every section during idle time, one per callback, starting after the
+ * intro/first paint. The page therefore never stays as an empty dark shell,
+ * but the work never competes with the initial render.
+ */
+export function scheduleProgressiveMounts({ startDelay = 300 } = {}) {
+  if (typeof window === 'undefined') return () => {}
+
+  let cancelled = false
+  const queue = [...PROGRESSIVE_ORDER]
+
+  const schedule = window.requestIdleCallback
+    ? (callback) => window.requestIdleCallback(callback, { timeout: 900 })
+    : (callback) =>
+        window.setTimeout(
+          () => callback({ didTimeout: true, timeRemaining: () => 0 }),
+          320,
+        )
+
+  const step = () => {
+    if (cancelled) return
+
+    const next = queue.shift()
+    if (!next) return
+
+    dispatchReveal(next)
+    if (queue.length) schedule(step)
+  }
+
+  const timer = window.setTimeout(() => schedule(step), startDelay)
+
+  return () => {
+    cancelled = true
+    window.clearTimeout(timer)
+  }
 }
 
 /**

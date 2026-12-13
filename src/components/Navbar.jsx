@@ -3,6 +3,7 @@ import Logo from './Logo'
 import Button from './Button'
 import Icon from './Icon'
 import { revealSection, waitForAnchor } from '../lib/sectionReveal'
+import { lockScroll, unlockScroll } from '../lib/scrollLock'
 import { scrollToElement } from '../lib/scrollToElement'
 import { navLinks, site } from '../data/site'
 
@@ -92,12 +93,26 @@ export default function Navbar() {
 
   useEffect(() => {
     if (!menuOpen) return undefined
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = previous
-    }
+    lockScroll()
+    return () => unlockScroll()
   }, [menuOpen])
+
+  // A menu opened on a phone should never survive a resize into the desktop
+  // navigation, where its close button is no longer part of the layout.
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1024px)')
+    const handleChange = (event) => {
+      if (event.matches) setMenuOpen(false)
+    }
+
+    if (media.addEventListener) media.addEventListener('change', handleChange)
+    else media.addListener(handleChange)
+
+    return () => {
+      if (media.removeEventListener) media.removeEventListener('change', handleChange)
+      else media.removeListener(handleChange)
+    }
+  }, [])
 
   useEffect(() => {
     const handleHistoryNavigation = () => {
@@ -117,13 +132,16 @@ export default function Navbar() {
 
   const handleDialogClose = () => setMenuOpen(false)
 
+  const handleDialogClick = (event) => {
+    if (event.target === event.currentTarget) setMenuOpen(false)
+  }
+
   const handleAnchorNavigation = (event, href) => {
     event.preventDefault()
     setMenuOpen(false)
 
     const dialog = menuRef.current
     if (dialog?.open) dialog.close()
-    document.body.style.overflow = ''
 
     revealSection(href)
     waitForAnchor(href, (target) => {
@@ -205,6 +223,7 @@ export default function Navbar() {
         ref={menuRef}
         className="mobile-dialog"
         aria-labelledby="mobile-menu-title"
+        onClick={handleDialogClick}
         onClose={handleDialogClose}
         onCancel={handleDialogClose}
       >

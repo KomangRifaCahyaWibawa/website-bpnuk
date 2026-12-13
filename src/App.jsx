@@ -3,7 +3,12 @@ import BackToTop from './components/BackToTop'
 import IntroLoader from './components/IntroLoader'
 import Navbar from './components/Navbar'
 import Hero from './sections/Hero'
-import { isSectionForHash, revealSection, waitForAnchor } from './lib/sectionReveal'
+import {
+  isSectionForHash,
+  revealSection,
+  scheduleProgressiveMounts,
+  waitForAnchor,
+} from './lib/sectionReveal'
 import { scrollToElement } from './lib/scrollToElement'
 
 // Everything below the hero is split out of the first-paint bundle.
@@ -24,6 +29,7 @@ function SectionPlaceholders({ placeholders }) {
           key={placeholder.id ?? index}
           id={placeholder.id}
           data-deferred-placeholder=""
+          className={placeholder.className ?? ''}
           style={placeholder.minHeight ? { minHeight: placeholder.minHeight } : undefined}
         />
       ))}
@@ -121,6 +127,11 @@ function useLazyAnchorFallback() {
 export default function App() {
   useLazyAnchorFallback()
 
+  // Fill the page during idle time right after the first paint. This keeps the
+  // initial render light while ensuring no reader ever meets an empty dark
+  // shell below the hero.
+  useEffect(() => scheduleProgressiveMounts({ startDelay: 1100 }), [])
+
   useEffect(() => {
     const hash = window.location.hash
     if (!hash) return
@@ -148,41 +159,44 @@ export default function App() {
 
         <DeferredSection
           name="about"
-          placeholders={[{ id: 'about', minHeight: '90vh' }]}
+          placeholders={[{ id: 'about', minHeight: '90vh', className: 'bg-paper' }]}
         >
           <About />
         </DeferredSection>
 
         <DeferredSection
           name="history"
-          placeholders={[{ id: 'history', minHeight: '160vh' }]}
+          placeholders={[{ id: 'history', minHeight: '160vh', className: 'bg-navy' }]}
         >
           <History />
         </DeferredSection>
 
         <DeferredSection
           name="vision"
-          placeholders={[{ id: 'vision', minHeight: '110vh' }]}
+          placeholders={[{ id: 'vision', minHeight: '110vh', className: 'bg-paper' }]}
         >
           <VisionMission />
         </DeferredSection>
 
         <DeferredSection
           name="committee"
-          placeholders={[{ id: 'committee', minHeight: '100vh' }]}
+          placeholders={[{ id: 'committee', minHeight: '100vh', className: 'bg-paper' }]}
         >
           <Committee />
         </DeferredSection>
 
-        <DeferredSection name="quote" placeholders={[{ minHeight: '40vh' }]}>
+        <DeferredSection
+          name="quote"
+          placeholders={[{ minHeight: '40vh', className: 'bg-marigold' }]}
+        >
           <QuoteInterlude />
         </DeferredSection>
 
         <DeferredSection
           name="community"
           placeholders={[
-            { id: 'festival', minHeight: '140vh' },
-            { id: 'get-involved', minHeight: '120vh' },
+            { id: 'festival', minHeight: '140vh', className: 'bg-navy' },
+            { id: 'get-involved', minHeight: '120vh', className: 'bg-paper' },
           ]}
         >
           <CommunityPathways />
@@ -190,13 +204,16 @@ export default function App() {
 
         <DeferredSection
           name="contact"
-          placeholders={[{ id: 'contact', minHeight: '100vh' }]}
+          placeholders={[{ id: 'contact', minHeight: '100vh', className: 'bg-sand/55' }]}
         >
           <Contact />
         </DeferredSection>
       </main>
 
-      <DeferredSection name="footer" placeholders={[{ minHeight: '45vh' }]}>
+      <DeferredSection
+        name="footer"
+        placeholders={[{ minHeight: '45vh', className: 'bg-navy' }]}
+      >
         <Footer />
       </DeferredSection>
 

@@ -5,6 +5,7 @@ import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
 import Portrait from '../components/art/Portrait'
 import { committee, committeeIntro, committeeTerm } from '../data/committee'
+import { lockScroll, unlockScroll } from '../lib/scrollLock'
 
 function MemberCard({ member, onOpen }) {
   return (
@@ -65,11 +66,8 @@ export default function Committee() {
 
   useEffect(() => {
     if (!activeId) return undefined
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = previous
-    }
+    lockScroll()
+    return () => unlockScroll()
   }, [activeId])
 
   const closeDialog = () => {
