@@ -1,30 +1,49 @@
-import { useRef, useState } from 'react'
-import { useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
 import Icon from './Icon'
 
 export default function BackToTop() {
   const [show, setShow] = useState(false)
-  const { scrollY } = useScroll()
   const lastY = useRef(0)
-  const reduce = useReducedMotion()
+  const reduce = usePrefersReducedMotion()
 
-  useMotionValueEvent(scrollY, 'change', (value) => {
-    const delta = value - lastY.current
-    lastY.current = value
+  useEffect(() => {
+    let frame = 0
 
-    // Step aside near the closing sections so the button never covers contact links.
-    const remaining =
-      document.documentElement.scrollHeight - window.innerHeight - value
+    const update = () => {
+      frame = 0
+      const value = window.scrollY
+      const delta = value - lastY.current
+      lastY.current = value
 
-    // Appear while scrolling back up, disappear when reading down — it never sits over content.
-    if (value <= 1100 || remaining <= 720) {
-      setShow(false)
-    } else if (delta < -6) {
-      setShow(true)
-    } else if (delta > 6) {
-      setShow(false)
+      // Step aside near the closing sections so the button never covers contact links.
+      const remaining =
+        document.documentElement.scrollHeight - window.innerHeight - value
+
+      let next = null
+      // Appear while scrolling back up, disappear when reading down — it never sits over content.
+      if (value <= 1100 || remaining <= 720) next = false
+      else if (delta < -6) next = true
+      else if (delta > 6) next = false
+
+      if (next !== null) setShow((previous) => (previous === next ? previous : next))
     }
-  })
+
+    const requestUpdate = () => {
+      if (frame) return
+      frame = window.requestAnimationFrame(update)
+    }
+
+    requestUpdate()
+    window.addEventListener('scroll', requestUpdate, { passive: true })
+    window.addEventListener('resize', requestUpdate)
+
+    return () => {
+      window.removeEventListener('scroll', requestUpdate)
+      window.removeEventListener('resize', requestUpdate)
+      window.cancelAnimationFrame(frame)
+    }
+  }, [])
 
   const scrollToTop = (event) => {
     event.preventDefault()

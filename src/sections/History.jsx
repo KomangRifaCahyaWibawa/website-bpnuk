@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from 'motion/react'
 import HistoryArtifact, { HistoryQuote } from '../components/HistoryArtifact'
 import HistoryFlightPath from '../components/HistoryFlightPath'
 import Icon from '../components/Icon'
@@ -7,6 +6,7 @@ import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
 import HistoryArt from '../components/art/HistoryArt'
 import { historyMilestones } from '../data/history'
+import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
 
 const AUTOPLAY_DELAY = 5500
 const SWIPE_THRESHOLD = 44
@@ -39,11 +39,12 @@ function MilestoneContent({ item, index }) {
 function ChapterCarousel({ item, chapterIndex }) {
   const slides = item.slides ?? []
   const total = slides.length
-  const reduce = useReducedMotion() ?? false
+  const reduce = usePrefersReducedMotion()
 
   const viewportRef = useRef(null)
   const dotRefs = useRef([])
   const hoverCapable = useRef(false)
+  const outgoingTimer = useRef(0)
   const gesture = useRef({
     active: false,
     axis: null,
@@ -54,15 +55,50 @@ function ChapterCarousel({ item, chapterIndex }) {
   })
 
   const [activeIndex, setActiveIndex] = useState(0)
+  const [outgoingIndex, setOutgoingIndex] = useState(null)
   const [dragX, setDragX] = useState(0)
   const [dragging, setDragging] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const [inView, setInView] = useState(false)
+  const [hasEntered, setHasEntered] = useState(false)
   const [pageVisible, setPageVisible] = useState(true)
   const [playing, setPlaying] = useState(() => !reduce)
 
   const activeSlide = slides[activeIndex] ?? slides[0] ?? null
+  const nextIndex = total > 1 ? (activeIndex + 1) % total : activeIndex
+
+  const clearOutgoingLater = () => {
+    window.clearTimeout(outgoingTimer.current)
+    outgoingTimer.current = window.setTimeout(() => setOutgoingIndex(null), 560)
+  }
+
+  useEffect(() => () => window.clearTimeout(outgoingTimer.current), [])
+
+  // Only build the expensive SVG slide contents for carousels that are close
+  // to the viewport. At rest each carousel keeps the active slide plus the
+  // next one; the outgoing slide stays for the duration of the transition.
+  useEffect(() => {
+    const node = viewportRef.current
+    if (!node) return undefined
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setHasEntered(true)
+      return undefined
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        setHasEntered(true)
+        observer.disconnect()
+      },
+      { rootMargin: '320px 0px' },
+    )
+
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     hoverCapable.current = window.matchMedia('(hover: hover)').matches
@@ -110,7 +146,10 @@ function ChapterCarousel({ item, chapterIndex }) {
     }
 
     const timer = window.setTimeout(() => {
+      setOutgoingIndex(activeIndex)
       setActiveIndex((current) => (current + 1) % total)
+      window.clearTimeout(outgoingTimer.current)
+      outgoingTimer.current = window.setTimeout(() => setOutgoingIndex(null), 560)
     }, AUTOPLAY_DELAY)
 
     return () => window.clearTimeout(timer)
@@ -118,9 +157,14 @@ function ChapterCarousel({ item, chapterIndex }) {
 
   const goTo = (next) => {
     if (total < 2) return
-    setActiveIndex(((next % total) + total) % total)
+    const target = ((next % total) + total) % total
+    if (target === activeIndex) return
+
+    setOutgoingIndex(activeIndex)
+    setActiveIndex(target)
     setDragX(0)
     setDragging(false)
+    clearOutgoingLater()
   }
 
   const goPrev = () => goTo(activeIndex - 1)
@@ -245,35 +289,47 @@ function ChapterCarousel({ item, chapterIndex }) {
     >
       <div className="relative min-h-[15rem] w-full overflow-hidden">
         <div className="flex h-full w-full will-change-transform" style={trackStyle}>
-          {slides.map((slide, slideIndex) => (
-            <div
-              key={`${item.year}-slide-${slideIndex}`}
-              role="group"
-              aria-roledescription="slide"
-              aria-label={`${slideIndex + 1} of ${total}`}
-              aria-hidden={slideIndex === activeIndex ? undefined : true}
-              className="flex w-full shrink-0 basis-full flex-col self-stretch"
-            >
-              <div className="min-h-0 flex-1">
-                {slide.type === 'image' ? (
-                  <img
-                    src={slide.src}
-                    alt={slide.alt ?? ''}
-                    className="h-full w-full object-cover"
-                    loading="lazy"
-                    decoding="async"
-                    draggable={false}
-                  />
-                ) : slide.type === 'artifact' ? (
-                  <HistoryArtifact slide={slide} />
-                ) : slide.type === 'quote' ? (
-                  <HistoryQuote slide={slide} />
-                ) : (
-                  <HistoryArt variant={slide.art ?? 'kitchen'} alt={slide.alt ?? ''} />
-                )}
+          {slides.map((slide, slideIndex) => {
+            const shouldRender =
+              hasEntered &&
+              (slideIndex === activeIndex ||
+                slideIndex === nextIndex ||
+                slideIndex === outgoingIndex)
+
+            return (
+              <div
+                key={`${item.year}-slide-${slideIndex}`}
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${slideIndex + 1} of ${total}`}
+                aria-hidden={slideIndex === activeIndex ? undefined : true}
+                className="flex w-full shrink-0 basis-full flex-col self-stretch"
+              >
+                <div className="min-h-0 flex-1">
+                  {shouldRender ? (
+                    slide.type === 'image' ? (
+                      <img
+                        src={slide.src}
+                        alt={slide.alt ?? ''}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                      />
+                    ) : slide.type === 'artifact' ? (
+                      <HistoryArtifact slide={slide} />
+                    ) : slide.type === 'quote' ? (
+                      <HistoryQuote slide={slide} />
+                    ) : (
+                      <HistoryArt variant={slide.art ?? 'kitchen'} alt={slide.alt ?? ''} />
+                    )
+                  ) : (
+                    <div className="min-h-[15rem] h-full w-full bg-navy-soft" aria-hidden="true" />
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
 
         {activeSlide?.type !== 'artifact' && activeSlide?.type !== 'quote' ? (

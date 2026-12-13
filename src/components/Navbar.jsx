@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { useMotionValueEvent, useScroll } from 'motion/react'
 import Logo from './Logo'
 import Button from './Button'
 import Icon from './Icon'
+import { revealSection, waitForAnchor } from '../lib/sectionReveal'
+import { scrollToElement } from '../lib/scrollToElement'
 import { navLinks, site } from '../data/site'
 
 function focusSectionHeading(target) {
@@ -13,61 +14,70 @@ function focusSectionHeading(target) {
 }
 
 function scrollToSection(target, hash, updateHash) {
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-  // Native anchor navigation respects scroll-margin-top; older browsers need a manual offset.
-  const supportsScrollMargin = CSS.supports('scroll-margin-top', '1rem')
-
-  requestAnimationFrame(() => {
-    if (supportsScrollMargin) {
-      if (updateHash) window.location.hash = hash
-    } else {
-      const navbarHeight = 68 // 4.25rem in pixels
-      const targetPosition = target.getBoundingClientRect().top + window.scrollY - navbarHeight
-      window.scrollTo({ top: targetPosition, behavior: reduce ? 'auto' : 'smooth' })
-      if (updateHash) history.pushState(null, '', hash)
-    }
-
-    // Move keyboard and screen-reader context into the destination section.
-    focusSectionHeading(target)
+  scrollToElement(target, {
+    hash,
+    updateHash,
+    onDone: () => focusSectionHeading(target),
   })
 }
 
 export default function Navbar() {
-  const { scrollY } = useScroll()
   const [scrolled, setScrolled] = useState(false)
   const [hidden, setHidden] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('')
   const lastY = useRef(0)
+  const menuOpenRef = useRef(false)
   const menuRef = useRef(null)
   const closeButtonRef = useRef(null)
 
-  useMotionValueEvent(scrollY, 'change', (y) => {
-    const delta = y - lastY.current
-    setScrolled(y > 28)
-
-    if (!menuOpen && y > 300 && Math.abs(delta) > 6) {
-      setHidden(delta > 0)
-    } else if (y <= 300) {
-      setHidden(false)
-    }
-
-    lastY.current = y
-
-    // Lightweight scrollspy: the last nav section whose top has passed the header wins.
-    let current = ''
-    for (const link of navLinks) {
-      const section = document.getElementById(link.href.slice(1))
-      if (!section) continue
-      if (section.getBoundingClientRect().top <= 140) current = link.href.slice(1)
-    }
-    setActiveSection((previous) => (previous === current ? previous : current))
-  })
-
   useEffect(() => {
+    menuOpenRef.current = menuOpen
     if (menuOpen) setHidden(false)
   }, [menuOpen])
+
+  useEffect(() => {
+    let frame = 0
+
+    const update = () => {
+      frame = 0
+      const y = window.scrollY
+      const delta = y - lastY.current
+      setScrolled(y > 28)
+
+      if (!menuOpenRef.current && y > 300 && Math.abs(delta) > 6) {
+        setHidden(delta > 0)
+      } else if (y <= 300) {
+        setHidden(false)
+      }
+
+      lastY.current = y
+
+      // Lightweight scrollspy: the last nav section whose top has passed the header wins.
+      let current = ''
+      for (const link of navLinks) {
+        const section = document.getElementById(link.href.slice(1))
+        if (!section) continue
+        if (section.getBoundingClientRect().top <= 140) current = link.href.slice(1)
+      }
+      setActiveSection((previous) => (previous === current ? previous : current))
+    }
+
+    const requestUpdate = () => {
+      if (frame) return
+      frame = window.requestAnimationFrame(update)
+    }
+
+    requestUpdate()
+    window.addEventListener('scroll', requestUpdate, { passive: true })
+    window.addEventListener('resize', requestUpdate)
+
+    return () => {
+      window.removeEventListener('scroll', requestUpdate)
+      window.removeEventListener('resize', requestUpdate)
+      window.cancelAnimationFrame(frame)
+    }
+  }, [])
 
   useEffect(() => {
     const dialog = menuRef.current
@@ -94,10 +104,11 @@ export default function Navbar() {
       const hash = window.location.hash
       if (!hash) return
 
-      const target = document.querySelector(hash)
-      if (!target) return
-
-      scrollToSection(target, hash, false)
+      revealSection(hash)
+      waitForAnchor(hash, (target) => {
+        if (!target) return
+        scrollToSection(target, hash, false)
+      })
     }
 
     window.addEventListener('popstate', handleHistoryNavigation)
@@ -107,9 +118,6 @@ export default function Navbar() {
   const handleDialogClose = () => setMenuOpen(false)
 
   const handleAnchorNavigation = (event, href) => {
-    const target = document.querySelector(href)
-    if (!target) return
-
     event.preventDefault()
     setMenuOpen(false)
 
@@ -117,7 +125,10 @@ export default function Navbar() {
     if (dialog?.open) dialog.close()
     document.body.style.overflow = ''
 
-    scrollToSection(target, href, true)
+    revealSection(href)
+    waitForAnchor(href, (target) => {
+      if (target) scrollToSection(target, href, true)
+    })
   }
 
   return (

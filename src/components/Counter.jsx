@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useInView, useReducedMotion } from 'motion/react'
+import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
 
 function formatValue(value, separator) {
   return separator ? new Intl.NumberFormat('en-GB').format(value) : String(value)
@@ -15,17 +15,39 @@ export default function Counter({
   className = '',
 }) {
   const ref = useRef(null)
-  const inView = useInView(ref, { once: true, amount: 0.7 })
-  const reduce = useReducedMotion()
+  const reduce = usePrefersReducedMotion()
+  const [inView, setInView] = useState(false)
   const [display, setDisplay] = useState(() =>
     animate && !reduce ? formatValue(0, separator) : formatValue(value, separator),
   )
 
   useEffect(() => {
-    if (!inView) return
+    const node = ref.current
+    if (!node) return undefined
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setInView(true)
+      return undefined
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        setInView(true)
+        observer.disconnect()
+      },
+      { threshold: 0.7 },
+    )
+
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!inView) return undefined
     if (!animate || reduce) {
       setDisplay(formatValue(value, separator))
-      return
+      return undefined
     }
 
     let frame = 0

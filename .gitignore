@@ -13,6 +13,9 @@ dist-ssr/
 # Local tooling / OpenCode
 .opencode/
 
+# Lighthouse audit reports
+lh-*.json
+
 # Logs and editor files
 *.log
 .DS_Store
